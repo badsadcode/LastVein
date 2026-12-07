@@ -131,8 +131,8 @@ export const ROUTES: RouteDef[] = [
 ];
 
 /** River polyline (for map drawing and "near running water" facts). */
-export const RIVERS: { name: string; points: [number, number][] }[] = [
-  { name: 'Cinder River', points: [[0, 12], [4, 10], [6, 9], [10, 7], [14, 6], [17, 5], [21, 4], [26, 3], [31, 1.5], [36, 1], [42, 2]] },
+export const RIVERS: { name: string; points: [number, number][]; label?: number }[] = [
+  { name: 'Cinder River', points: [[0, 12], [4, 10], [6, 9], [10, 7], [14, 6], [17, 5], [21, 4], [26, 3], [31, 1.5], [36, 1], [42, 2]], label: 8 },
   { name: 'Crooked Creek', points: [[17, 5], [20, 7], [24, 10], [27, 12], [30, 11], [34, 9], [37, 7], [39, 11]] },
 ];
 

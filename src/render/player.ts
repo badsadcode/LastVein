@@ -165,18 +165,22 @@ export class PlayerController {
 
   private updateCamera(dt: number, env: MoveEnv) {
     const cam = this.cam;
-    const head = this.pos.add(new Vector3(0, env.indoor ? 1.5 : 2.0, 0));
+    const head = this.pos.add(new Vector3(0, env.indoor ? 1.25 : 2.0, 0));
+    if (env.indoor && !this.aiming) {
+      // Over the right shoulder so the hat does not hide the drift ahead.
+      head.addInPlace(new Vector3(Math.cos(this.camYaw), 0, -Math.sin(this.camYaw)).scale(0.45));
+    }
     if (this.aiming) {
       const right = new Vector3(Math.cos(this.camYaw), 0, -Math.sin(this.camYaw));
       head.addInPlace(right.scale(0.7)).addInPlace(new Vector3(0, 0.15, 0));
     }
     Vector3.LerpToRef(this.camTarget, head, Math.min(1, dt * 10), this.camTarget);
-    let dist = this.aiming ? 2.2 : env.indoor ? Math.min(this.camDist, 3.4) : this.camDist;
-    const pitch = env.indoor ? Math.min(this.camPitch, 1.35) : this.camPitch;
+    let dist = this.aiming ? 2.2 : env.indoor ? Math.min(this.camDist, 3.6) : this.camDist;
+    const pitch = env.indoor ? Math.min(this.camPitch, 1.12) : this.camPitch;
     // Keep the camera above ground and inside mine drifts.
     for (let i = 0; i < 8; i++) {
       const cp = this.camPos(this.camTarget, dist, pitch);
-      const groundOk = env.indoor ? cp.y < 3.0 : cp.y > env.heightAt(cp.x, cp.z) + 0.4;
+      const groundOk = env.indoor ? cp.y < 3.1 : cp.y > env.heightAt(cp.x, cp.z) + 0.4;
       const wallOk = !env.constrain || env.constrain(this.camTarget, cp).subtract(cp).length() < 0.05;
       if (groundOk && wallOk) break;
       dist *= 0.8;

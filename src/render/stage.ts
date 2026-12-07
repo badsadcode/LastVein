@@ -187,7 +187,7 @@ export class Stage {
     this.sun.position = dir.scale(-90);
     this.sun.diffuse = new Color3(...k.sun);
     this.sun.intensity = this.indoor ? 0 : k.sunI;
-    this.hemi.intensity = this.indoor ? 0.04 : k.amb;
+    this.hemi.intensity = this.indoor ? 0.09 : k.amb;
     this.hemi.diffuse = new Color3(...k.zenith).scale(0.6).add(new Color3(0.45, 0.42, 0.4));
     const horizon = new Color3(...k.horizon);
     const zenith = new Color3(...k.zenith);

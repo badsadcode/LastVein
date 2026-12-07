@@ -72,7 +72,7 @@ export function drawMap(cv: HTMLCanvasElement, s: GameState, m: Mystery, o: MapD
     g.beginPath();
     r.points.forEach(([x, y], i) => (i ? g.lineTo(...P(x, y)) : g.moveTo(...P(x, y))));
     g.stroke();
-    const [lx, ly] = r.points[Math.floor(r.points.length / 2)];
+    const [lx, ly] = r.points[r.label ?? Math.floor(r.points.length / 2)];
     g.fillStyle = '#2f5a78';
     g.font = 'italic 13px Georgia';
     g.fillText(r.name, lx * SCALE - 30, ly * SCALE - 8);

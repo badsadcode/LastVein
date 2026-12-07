@@ -282,7 +282,7 @@ export class Game implements GameApi {
       const c = layout.cells[ci];
       this.bats.push(new Bats(this.stage.scene, this.stage.mats, this.stage.root, new Vector3(c.x * CELL, 0, c.z * CELL)));
     }
-    if (burnLantern(this.s, 0.01)) this.stage.lantern.intensity = 1.6;
+    if (burnLantern(this.s, 0.01)) this.stage.lantern.intensity = 6;
     this.lanternWarned = false;
     this.setAmbience();
     await this.fade(false);
@@ -369,9 +369,9 @@ export class Game implements GameApi {
       this.handleTick(res);
     }
     if (this.mine) {
-      const flick = this.stage.lantern.intensity > 0.2 ? 1.5 + Math.sin(performance.now() / 70) * 0.06 + Math.random() * 0.05 : this.stage.lantern.intensity;
+      const flick = this.stage.lantern.intensity > 0.2 ? 6 + Math.sin(performance.now() / 70) * 0.25 + Math.random() * 0.2 : this.stage.lantern.intensity;
       this.stage.lantern.intensity = flick;
-      this.stage.lantern.position.copyFrom(pp.add(new Vector3(Math.sin(this.player.yaw) * 0.4, 1.9, Math.cos(this.player.yaw) * 0.4)));
+      this.stage.lantern.position.copyFrom(pp.add(new Vector3(Math.sin(this.player.yaw) * 0.9, 1.6, Math.cos(this.player.yaw) * 0.9)));
     }
     this.stage.setTime(this.s.hour);
     if (this.swingCooldown > 0) this.swingCooldown -= dt;
