@@ -1,0 +1,78 @@
+:root {
+  --ink: #f4ead0;
+  --dim: #c9bc98;
+  --panel: rgba(24, 30, 18, 0.86);
+  --accent: #e0a63e;
+  --leaf: #6f9a3e;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2414; color: var(--ink); }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui button, #ui input, #ui select, #ui a, #ui .panel, #ui .map { pointer-events: auto; }
+.hidden { display: none !important; }
+
+button {
+  font: inherit; color: var(--ink); background: #4a3a20; border: 1px solid #a07a3a; border-radius: 6px;
+  padding: 0.55em 1.4em; cursor: pointer; font-size: 1.05rem;
+}
+button:hover { background: #5e4a28; border-color: var(--accent); }
+button.secondary { background: transparent; border-color: #6a5a3a; }
+select, input[type='text'] { font: inherit; background: #2a2416; color: var(--ink); border: 1px solid #6a5a3a; border-radius: 4px; padding: 0.2em 0.4em; }
+
+/* Title */
+.title-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(140, 110, 50, 0.55), transparent 60%),
+    linear-gradient(180deg, #8fa9b8 0%, #d9c39a 38%, #5c7a3a 39%, #2c4a1e 70%, #1b2a12 100%);
+}
+.title-block { text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.title-block h1 { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: 0.18em; margin: 0; color: #fbe7b8; }
+.title-block .tag { font-size: 1.35rem; font-style: italic; margin: 0.3em 0; }
+.title-block .proto { color: var(--dim); margin: 0; }
+.title-buttons { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; background: var(--panel); padding: 1.4rem 2rem; border-radius: 10px; max-width: 34rem; pointer-events: auto; }
+.title-buttons .seed { color: var(--dim); }
+.title-buttons .seed input { width: 8em; margin-left: 0.3em; }
+.title-buttons .brief { color: var(--dim); font-size: 0.95rem; line-height: 1.45; margin: 0.3rem 0 0; text-align: center; }
+.title-screen .back { position: absolute; top: 1rem; left: 1.2rem; color: var(--ink); text-decoration: none; opacity: 0.85; }
+.title-screen .foot { position: absolute; bottom: 0.8rem; font-size: 0.8rem; color: var(--dim); text-align: center; padding: 0 1rem; }
+.loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-style: italic; background: #1b2414; }
+
+/* HUD */
+.hud { position: absolute; inset: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.hud-top { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); text-align: center; }
+.objective { font-size: 1.1rem; background: rgba(20, 24, 14, 0.55); padding: 0.3em 0.9em; border-radius: 6px; }
+.timer { margin-top: 0.3rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.hud-left { position: absolute; left: 1rem; bottom: 1rem; width: 13rem; background: rgba(20, 24, 14, 0.55); padding: 0.6rem 0.8rem; border-radius: 8px; }
+.label { font-size: 0.8rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+.bar { height: 0.6rem; background: rgba(0, 0, 0, 0.45); border-radius: 4px; overflow: hidden; margin: 0.2rem 0 0.4rem; }
+.bar-fill { height: 100%; background: var(--leaf); transition: width 0.2s; }
+.bar-fill.low { background: #c0503a; }
+.pips { display: flex; gap: 0.35rem; margin: 0.25rem 0 0.4rem; }
+.pips i { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid var(--accent); background: transparent; transition: background 0.15s; }
+.pips i.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.speed { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.compass { position: absolute; top: 4.6rem; left: 50%; transform: translateX(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(20, 24, 14, 0.55); display: flex; align-items: center; justify-content: center; }
+.compass .needle { color: #e24a2a; font-size: 1.2rem; display: inline-block; }
+.hint { position: absolute; bottom: 5.5rem; left: 50%; transform: translateX(-50%); max-width: 40rem; text-align: center; background: rgba(20, 24, 14, 0.7); padding: 0.5em 1em; border-radius: 8px; opacity: 0; transition: opacity 0.6s; }
+.hint.show { opacity: 1; }
+.help { position: absolute; right: 1rem; bottom: 1rem; font-size: 0.85rem; background: rgba(20, 24, 14, 0.55); padding: 0.6rem 0.8rem; border-radius: 8px; line-height: 1.6; max-width: 27rem; }
+kbd { display: inline-block; padding: 0 0.35em; border: 1px solid var(--dim); border-radius: 3px; font-size: 0.8rem; font-family: inherit; background: rgba(0, 0, 0, 0.3); }
+.backend { position: absolute; top: 0.6rem; right: 0.8rem; font-size: 0.75rem; color: var(--dim); opacity: 0.7; }
+.map { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(80vmin, 520px); height: min(80vmin, 520px); border: 2px solid #a07a3a; border-radius: 6px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6); }
+
+/* Pause and finish panels */
+.pause { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 14, 8, 0.45); pointer-events: auto; }
+.panel { background: var(--panel); border: 1px solid #6a5a3a; border-radius: 10px; padding: 1.4rem 2rem; min-width: 20rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.panel h2 { margin: 0 0 0.3rem; text-align: center; letter-spacing: 0.1em; }
+.panel label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.panel .row { display: flex; gap: 0.6rem; }
+.panel .row button { flex: 1; }
+.panel .note { color: var(--dim); font-size: 0.85rem; text-align: center; min-height: 1em; }
+.panel p { margin: 0; color: var(--dim); max-width: 24rem; }
+.times { border-collapse: collapse; }
+.times td { padding: 0.25rem 0.6rem; }
+.times td:nth-child(2) { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.times td.new { color: var(--accent); }
