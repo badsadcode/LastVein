@@ -1,7 +1,7 @@
 // Procedural low-poly props. Templates are built once per location and scattered with thin instances.
 
 import {
-  Color4, Matrix, Mesh, MeshBuilder, Quaternion, Vector3, VertexBuffer, TransformNode, type Scene,
+  Color4, Matrix, Mesh, MeshBuilder, Quaternion, Vector3, VertexBuffer, VertexData, TransformNode, type Scene,
 } from '@babylonjs/core';
 import { Rng } from '../core/rng';
 import type { Materials } from './materials';
@@ -155,8 +155,62 @@ export function box(scene: Scene, w: number, h: number, d: number, x: number, y:
   b.position.set(x, y, z);
   b.rotation.y = ry;
   b.material = mats.get(mat);
+  metricUVs(b, 2.5);
   if (parent) b.parent = parent;
   return b;
+}
+
+/**
+ * Replace a mesh's 0..1-per-face UVs with box-projected ones measured in metres (one texture
+ * repeat per `tile` metres), so wood grain and stone keep the same scale on big and small boxes.
+ */
+export function metricUVs(m: Mesh, tile: number) {
+  const pos = m.getVerticesData(VertexBuffer.PositionKind);
+  const nrm = m.getVerticesData(VertexBuffer.NormalKind);
+  if (!pos || !nrm) return;
+  const uv = new Float32Array((pos.length / 3) * 2);
+  for (let i = 0; i < pos.length / 3; i++) {
+    const [x, y, z] = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+    const [ax, ay, az] = [Math.abs(nrm[i * 3]), Math.abs(nrm[i * 3 + 1]), Math.abs(nrm[i * 3 + 2])];
+    // Project onto the plane the face mostly lies in; walls keep v vertical so planks stand upright.
+    const [u, v] = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y];
+    uv[i * 2] = u / tile;
+    uv[i * 2 + 1] = v / tile;
+  }
+  m.setVerticesData(VertexBuffer.UVKind, uv);
+}
+
+/**
+ * A gable roof: ridge along local z from z0 to z1, eaves at x = ±halfW and height y0, ridge at y0 + rise.
+ * Every face is built two-sided with flat normals, so it looks right from any angle.
+ */
+function gableRoof(scene: Scene, halfW: number, y0: number, rise: number, z0: number, z1: number): Mesh {
+  const positions: number[] = [], normals: number[] = [], indices: number[] = [];
+  const face = (pts: Vector3[]) => {
+    const n = Vector3.Cross(pts[1].subtract(pts[0]), pts[2].subtract(pts[0])).normalize();
+    for (const flip of [false, true]) {
+      const base = positions.length / 3;
+      for (const p of pts) { positions.push(p.x, p.y, p.z); normals.push(flip ? -n.x : n.x, flip ? -n.y : n.y, flip ? -n.z : n.z); }
+      for (let k = 1; k + 1 < pts.length; k++) {
+        // Babylon is left-handed: (0, k+1, k) faces along +n.
+        if (flip) indices.push(base, base + k, base + k + 1);
+        else indices.push(base, base + k + 1, base + k);
+      }
+    }
+  };
+  const L0 = new Vector3(-halfW, y0, z0), L1 = new Vector3(-halfW, y0, z1);
+  const R0 = new Vector3(halfW, y0, z0), R1 = new Vector3(halfW, y0, z1);
+  const T0 = new Vector3(0, y0 + rise, z0), T1 = new Vector3(0, y0 + rise, z1);
+  face([L0, L1, T1, T0]); // left slope
+  face([R0, T0, T1, R1]); // right slope
+  face([L1, R1, T1]); // back gable
+  face([L0, T0, R0]); // front gable (mostly hidden by the false front)
+  const vd = new VertexData();
+  vd.positions = positions; vd.normals = normals; vd.indices = indices;
+  vd.uvs = new Array((positions.length / 3) * 2).fill(0);
+  const m = new Mesh('roof', scene);
+  vd.applyToMesh(m);
+  return m;
 }
 
 /** A false-front frontier building facing -z (toward the street at local origin). */
@@ -166,11 +220,7 @@ export function makeBuilding(scene: Scene, mats: Materials, parent: TransformNod
   const { w, d, h } = opts;
   box(scene, w, h, d, 0, h / 2, d / 2, opts.wall, mats, root);
   // Pitched roof behind the false front.
-  const roof = MeshBuilder.CreateCylinder('roof', { height: d, diameter: w * 1.05, tessellation: 3 }, scene);
-  roof.rotation.x = Math.PI / 2;
-  roof.rotation.z = Math.PI / 2 + Math.PI / 6;
-  roof.scaling.set(0.45, 1, 1);
-  roof.position.set(0, h + 0.4, d / 2);
+  const roof = gableRoof(scene, w / 2 + 0.35, h, Math.min(2.2, w * 0.22), 0, d + 0.4);
   roof.material = mats.get('rustTin');
   roof.parent = root;
   // False front facade.
