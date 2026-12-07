@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "name": "Prospector",
+  "seed": 1896,
+  "style": "stylized",
+  "theme": "explorer",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.78,
+    "gender": 0.05,
+    "muscle": 0.45,
+    "fat": 0.1,
+    "headScale": 0.982,
+    "roundness": 0.538,
+    "legLength": -0.164,
+    "skin": "#d29b74"
+  },
+  "face": {
+    "eyes": "dot",
+    "iris": "#2a2a2a",
+    "mouth": "open",
+    "brows": "thick",
+    "browColor": "#6a5038",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "short",
+      "color": "#6a5038",
+      "color2": "#6a5038"
+    },
+    "beard": {
+      "id": "full",
+      "color": "#6a5038",
+      "color2": "#6a5038"
+    },
+    "head": {
+      "id": "slouch",
+      "color": "#6a5a44",
+      "color2": "#3b2818"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#8a4a32",
+      "color2": "#2a2018"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#4a5060",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#4a3020",
+      "color2": "#2a1a10"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "armor": {
+      "id": "waistcoat",
+      "color": "#3e3428",
+      "color2": "#8a6a3a"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#3a2716",
+      "color2": "#b08a3a"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "scarf",
+      "color": "#8a2a20",
+      "color2": "#8a2a20"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Jump",
+      "JumpForward",
+      "Sprint",
+      "WalkBackward",
+      "StrafeLeft",
+      "StrafeRight",
+      "Crouch",
+      "CrouchWalk",
+      "Fall",
+      "FallLand",
+      "ShovelDig",
+      "AxeChop",
+      "Hammer",
+      "SearchLow",
+      "Craft",
+      "FillBottle",
+      "FishCast",
+      "FishIdle",
+      "FishReel",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitGround",
+      "SitEat",
+      "SitDrink",
+      "Eat",
+      "Drink",
+      "Sleep",
+      "WarmHands",
+      "CatchBreath",
+      "WalkTired",
+      "IdleTired",
+      "StirPot",
+      "BandageArm",
+      "Read",
+      "CarryBagIdle",
+      "CarryBagWalk",
+      "CarryLantern",
+      "CarryLanternWalk",
+      "OpenDoor",
+      "KnockDoor",
+      "PushCart",
+      "DriveCart",
+      "RideIdle",
+      "RideWalk",
+      "RideTrot",
+      "RideGallop",
+      "LadderUp",
+      "LadderDown",
+      "ClimbUp",
+      "Swim",
+      "Float",
+      "RifleReady",
+      "RifleAim",
+      "RifleReadyWalk",
+      "Surrender",
+      "GetUpFromBack"
+    ]
+  },
+  "faction": {
+    "id": "expedition_1890",
+    "role": "porter"
+  },
+  "weapon": {
+    "archetype": "rifle",
+    "style": "ww1",
+    "seed": 1896,
+    "embed": false
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "name": "Sheriff",
+  "seed": 1505,
+  "style": "stylized",
+  "theme": "explorer",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.84,
+    "gender": 0.03,
+    "muscle": 0.55,
+    "fat": 0.15,
+    "headScale": 0.954,
+    "roundness": 0.356,
+    "legLength": 0.332,
+    "skin": "#e8b896"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#6b4a2a",
+    "mouth": "open",
+    "brows": "thick",
+    "browColor": "#4a2f1b",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "short",
+      "color": "#4a2f1b",
+      "color2": "#4a2f1b"
+    },
+    "beard": {
+      "id": "mustache",
+      "color": "#4a2f1b",
+      "color2": "#4a2f1b"
+    },
+    "head": {
+      "id": "slouch",
+      "color": "#2a2420",
+      "color2": "#1a1410"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "coat",
+      "color": "#3a2e24",
+      "color2": "#c8a040"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#4a4438",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "tallboots",
+      "color": "#2a1a10",
+      "color2": "#1a100a"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "armor": {
+      "id": "waistcoat",
+      "color": "#6a5a44",
+      "color2": "#c8a040"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#3a2716",
+      "color2": "#c8a040"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "RifleReady",
+      "RifleAim",
+      "RifleReadyWalk",
+      "RideIdle",
+      "RideWalk",
+      "RideTrot",
+      "RideGallop",
+      "Sprint"
+    ]
+  },
+  "faction": {
+    "id": "expedition_1890",
+    "role": "leader"
+  },
+  "weapon": {
+    "archetype": "rifle",
+    "style": "ww1",
+    "seed": 1505,
+    "embed": false
+  }
+}

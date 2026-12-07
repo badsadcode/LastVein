@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "name": "Stablehand",
+  "seed": 1404,
+  "style": "stylized",
+  "theme": "peasant",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.74,
+    "gender": 0.15,
+    "muscle": 0.5,
+    "fat": 0.05,
+    "headScale": 1.054,
+    "roundness": 0.334,
+    "legLength": 0.056,
+    "skin": "#f3d2b8"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#5a3a6a",
+    "mouth": "open",
+    "brows": "thick",
+    "browColor": "#d8b46a",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "messy",
+      "color": "#d8b46a",
+      "color2": "#d8b46a"
+    },
+    "beard": {
+      "id": "stubble",
+      "color": "#d8b46a",
+      "color2": "#d8b46a"
+    },
+    "head": {
+      "id": "slouch",
+      "color": "#b9a77a",
+      "color2": "#5a3d26"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#7a8a6a",
+      "color2": "#2a2018",
+      "pattern": "plaid"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#5a4a3a",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "tallboots",
+      "color": "#4a3020",
+      "color2": "#2a1a10"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#8a6a44",
+      "color2": "#5a4028"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#3a2716",
+      "color2": "#8a8a8a"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "scarf",
+      "color": "#3a4a6a",
+      "color2": "#3a4a6a"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "ShovelDig",
+      "PushCart",
+      "CarryBagIdle",
+      "CarryBagWalk",
+      "RideIdle",
+      "RideWalk",
+      "Eat"
+    ]
+  },
+  "faction": {
+    "id": "river_folk_1890",
+    "role": "boatman"
+  }
+}

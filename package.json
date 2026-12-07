@@ -1,0 +1,23 @@
+{
+  "name": "the-lost-vein",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The Lost Vein: an original frontier prospecting adventure. Bad Ideas Works.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^9.38.1",
+    "@babylonjs/loaders": "^9.38.1"
+  }
+}

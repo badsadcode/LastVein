@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "name": "Storekeeper",
+  "seed": 1101,
+  "style": "stylized",
+  "theme": "peasant",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.72,
+    "gender": 0.1,
+    "muscle": 0.1,
+    "fat": 0.55,
+    "headScale": 0.984,
+    "roundness": 0.536,
+    "legLength": -0.035,
+    "skin": "#f3d2b8"
+  },
+  "face": {
+    "eyes": "sleepy",
+    "iris": "#3b2a1a",
+    "mouth": "line",
+    "brows": "thick",
+    "browColor": "#8c8c8c",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "short",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "beard": {
+      "id": "mustache",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "head": {
+      "id": "bowler",
+      "color": "#2a2622",
+      "color2": "#1a1612"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#e0d6c0",
+      "color2": "#2a2018"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#4a4038",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#2a1a10",
+      "color2": "#1a100a"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "armor": {
+      "id": "waistcoat",
+      "color": "#2f3f2f",
+      "color2": "#c8a040"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "CarryBoxIdle",
+      "CarryBoxWalk",
+      "SearchHigh",
+      "SearchLow"
+    ]
+  },
+  "faction": {
+    "id": "river_folk_1890",
+    "role": "ferryman"
+  }
+}

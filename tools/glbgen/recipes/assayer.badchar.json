@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "name": "Assayer",
+  "seed": 1303,
+  "style": "stylized",
+  "theme": "explorer",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.7,
+    "gender": 0.12,
+    "muscle": 0.05,
+    "fat": 0.2,
+    "headScale": 1.02,
+    "roundness": 0.499,
+    "legLength": -0.232,
+    "skin": "#6b4029"
+  },
+  "face": {
+    "eyes": "square",
+    "iris": "#3b2a1a",
+    "mouth": "open",
+    "brows": "thick",
+    "browColor": "#b07a3a",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "short",
+      "color": "#b07a3a",
+      "color2": "#b07a3a"
+    },
+    "beard": {
+      "id": "goatee",
+      "color": "#b07a3a",
+      "color2": "#b07a3a"
+    },
+    "head": {
+      "id": "flatcap",
+      "color": "#5a5248",
+      "color2": "#3a3430"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#c8d0d8",
+      "color2": "#2a2018"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3a3a40",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#2a1a10",
+      "color2": "#1a100a"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "armor": {
+      "id": "waistcoat",
+      "color": "#4a4a50",
+      "color2": "#c0c0c0"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "Craft",
+      "Hammer",
+      "PourCan",
+      "SearchLow"
+    ]
+  },
+  "faction": {
+    "id": "expedition_1890",
+    "role": "surveyor"
+  }
+}

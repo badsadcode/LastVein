@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "name": "Traveler",
+  "seed": 1606,
+  "style": "stylized",
+  "theme": "peasant",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.66,
+    "gender": 0.9,
+    "muscle": 0.1,
+    "fat": 0.15,
+    "headScale": 0.999,
+    "roundness": 0.479,
+    "legLength": 0.031,
+    "skin": "#8d5a3b"
+  },
+  "face": {
+    "eyes": "dot",
+    "iris": "#5a3a6a",
+    "mouth": "frown",
+    "brows": "thick",
+    "browColor": "#5a3a22",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "bun",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "head": {
+      "id": "slouch",
+      "color": "#d8ccaa",
+      "color2": "#6a2a2a"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "coat",
+      "color": "#4a5a6a",
+      "color2": "#2a2018"
+    },
+    "bottom": {
+      "id": "skirt",
+      "color": "#3a3430",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#2a1a10",
+      "color2": "#1a100a"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#3a2a20",
+      "color2": "#2a1a10"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "scarf",
+      "color": "#8a6a2a",
+      "color2": "#8a6a2a"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "WalkTired",
+      "IdleTired",
+      "CarryDuffleIdle",
+      "CarryDuffleWalk",
+      "RideIdle",
+      "RideWalk",
+      "DriveCart",
+      "CatchBreath",
+      "Eat"
+    ]
+  },
+  "faction": {
+    "id": "river_folk_1890",
+    "role": "raftsman"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "name": "Bandit",
+  "seed": 1707,
+  "style": "stylized",
+  "theme": "explorer",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.79,
+    "gender": 0.04,
+    "muscle": 0.6,
+    "fat": 0.05,
+    "headScale": 1.034,
+    "roundness": 0.402,
+    "legLength": -0.311,
+    "skin": "#d29b74"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#3b2a1a",
+    "mouth": "grin",
+    "brows": "thick",
+    "browColor": "#1e1611",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "messy",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "beard": {
+      "id": "stubble",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "head": {
+      "id": "slouch",
+      "color": "#1e1a18",
+      "color2": "#4a3a2a"
+    },
+    "mask": {
+      "id": "bandanamask",
+      "color": "#8a1e1a",
+      "color2": "#e0d6c0"
+    },
+    "top": {
+      "id": "duster",
+      "color": "#6a5440",
+      "color2": "#3a2a1a"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3a3028",
+      "color2": "#2a2018"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "tallboots",
+      "color": "#2a1a10",
+      "color2": "#1a100a"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#3a2a20",
+      "color2": "#2a1a10"
+    },
+    "armor": {
+      "id": "bandolier",
+      "color": "#4a3020",
+      "color2": "#b08a3a"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#2a1a10",
+      "color2": "#8a8a8a"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Sprint",
+      "Jump",
+      "Crouch",
+      "CrouchWalk",
+      "Talk",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "IdleConfident",
+      "WalkConfident",
+      "WalkSneak",
+      "RifleReady",
+      "RifleAim",
+      "RifleReadyWalk",
+      "RifleRun",
+      "RifleCrouchReady",
+      "RifleCrouchAim",
+      "Surrender",
+      "SurrenderIdle",
+      "SurrenderKneel",
+      "SurrenderKneelIdle",
+      "RideIdle",
+      "RideWalk",
+      "RideTrot",
+      "RideGallop",
+      "HitTorsoBack",
+      "DeathLeft",
+      "DeathRight",
+      "DeathCrumple",
+      "CorpseOnBack",
+      "SitGround",
+      "SitIdle",
+      "SitDown",
+      "StandUp"
+    ]
+  },
+  "faction": {
+    "id": "expedition_1890",
+    "role": "hunter"
+  },
+  "weapon": {
+    "archetype": "rifle",
+    "style": "ww1",
+    "seed": 1707,
+    "embed": false
+  }
+}

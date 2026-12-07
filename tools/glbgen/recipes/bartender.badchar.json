@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "name": "Bartender",
+  "seed": 1202,
+  "style": "stylized",
+  "theme": "peasant",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.8,
+    "gender": 0.08,
+    "muscle": 0.35,
+    "fat": 0.25,
+    "headScale": 1.039,
+    "roundness": 0.344,
+    "legLength": -0.004,
+    "skin": "#8d5a3b"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#3f7a4a",
+    "mouth": "smile",
+    "brows": "thick",
+    "browColor": "#1e1611",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "short",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "beard": {
+      "id": "mustache",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "head": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#ece6d6",
+      "color2": "#2a2018"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#24211f",
+      "color2": "#1a1612"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#1a1410",
+      "color2": "#0e0a08"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "armor": {
+      "id": "waistcoat",
+      "color": "#5a1e1e",
+      "color2": "#c8a040"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "back": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#000000",
+      "color2": "#000000"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "low",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "exportProps": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft90",
+      "TurnRight90",
+      "HitTorsoFront",
+      "HitHeadFront",
+      "DeathBackward",
+      "DeathForward",
+      "Talk",
+      "Listen",
+      "Wave",
+      "Point",
+      "Shrug",
+      "CrossArms",
+      "ScratchHead",
+      "HandsInPockets",
+      "LeanWall",
+      "SitDown",
+      "SitIdle",
+      "StandUp",
+      "SitDrink",
+      "Drink",
+      "Clap",
+      "CheckWatch",
+      "Read",
+      "IdleConfident",
+      "WalkConfident",
+      "StirPot",
+      "Craft",
+      "Eat"
+    ]
+  },
+  "faction": {
+    "id": "river_folk_1890",
+    "role": "raftsman"
+  }
+}
