@@ -73,6 +73,7 @@ function menuSettings() {
     row('Renderer', h('select', { onchange: (e: Event) => { settings.renderer = (e.target as HTMLSelectElement).value as any; saveSettings(settings); } },
       h('option', { value: 'auto', selected: settings.renderer === 'auto' }, 'WebGPU if available'),
       h('option', { value: 'webgl', selected: settings.renderer === 'webgl' }, 'WebGL2 only'))),
+    row('Invert vertical look', h('input', { type: 'checkbox', checked: settings.invertY, onchange: (e: Event) => { settings.invertY = (e.target as HTMLInputElement).checked; saveSettings(settings); } })),
     row('Sound volume', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: settings.volume, oninput: (e: Event) => { settings.volume = +(e.target as HTMLInputElement).value; saveSettings(settings); } })),
     row('Music volume', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: settings.music, oninput: (e: Event) => { settings.music = +(e.target as HTMLInputElement).value; saveSettings(settings); } })),
     row('Text size', h('input', { type: 'range', min: 0.85, max: 1.35, step: 0.05, value: settings.textScale, oninput: (e: Event) => { settings.textScale = +(e.target as HTMLInputElement).value; document.documentElement.style.setProperty('--scale', String(settings.textScale)); saveSettings(settings); } })),

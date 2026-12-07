@@ -34,6 +34,10 @@ export class PlayerController {
   tired = false;
   onShoot: (() => void) | null = null;
   private dragging = false;
+  /** Mouse buttons currently held (bitmask: 1 = left, 2 = right). */
+  private buttons = 0;
+  /** True while both buttons are held as a walk chord (not an aim-and-fire). */
+  private walkChord = false;
   private lastX = 0;
   private lastY = 0;
   private stepTimer = 0;
@@ -45,10 +49,11 @@ export class PlayerController {
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    window.addEventListener('blur', () => { this.keys.clear(); this.buttons = 0; this.walkChord = false; this.dragging = false; });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointerdown', (e) => {
       canvas.focus();
+      this.buttons = e.buttons;
       if (!this.enabled) return;
       if (e.button === 2 && this.onShoot) { this.aiming = true; return; }
       if (e.button === 0 && this.aiming) { this.onShoot?.(); return; }
@@ -58,21 +63,39 @@ export class PlayerController {
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointerup', (e) => {
+      this.buttons = e.buttons;
+      if (!this.bothButtons()) this.walkChord = false;
       if (e.button === 2) this.aiming = false;
-      this.dragging = false;
+      this.dragging = this.buttons !== 0 && !this.aiming;
     });
     canvas.addEventListener('pointermove', (e) => {
+      // A second button pressed while another is held arrives as a pointermove, not a pointerdown.
+      const was = this.buttons;
+      this.buttons = e.buttons;
       if (!this.enabled) return;
+      if (this.bothButtons() && (was & 3) !== 3) {
+        if (this.aiming && (was & 2)) {
+          // Right held to aim, then left: fire.
+          this.onShoot?.();
+        } else {
+          // Both buttons: walk forward, steering with the mouse.
+          this.aiming = false;
+          this.walkChord = true;
+          if (!this.dragging) { this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); }
+        }
+      }
+      if (!this.bothButtons()) this.walkChord = false;
+      if (this.aiming && !(this.buttons & 2)) this.aiming = false;
       if (!this.dragging && !this.aiming) return;
       const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
       if (this.aiming && !this.dragging) {
         this.camYaw += e.movementX * 0.003 * this.sensitivity;
-        this.camPitch += (this.invertY ? -1 : 1) * e.movementY * 0.003 * this.sensitivity;
+        this.camPitch += (this.invertY ? 1 : -1) * e.movementY * 0.003 * this.sensitivity;
       } else {
         this.camYaw += dx * 0.006 * this.sensitivity;
-        this.camPitch += (this.invertY ? -1 : 1) * dy * 0.005 * this.sensitivity;
+        this.camPitch += (this.invertY ? 1 : -1) * dy * 0.005 * this.sensitivity;
       }
       this.camPitch = Math.max(0.35, Math.min(1.45, this.camPitch));
     });
@@ -81,6 +104,10 @@ export class PlayerController {
       this.camDist = Math.max(2.5, Math.min(16, this.camDist * (e.deltaY > 0 ? 1.1 : 0.9)));
       e.preventDefault();
     }, { passive: false });
+  }
+
+  private bothButtons(): boolean {
+    return (this.buttons & 3) === 3;
   }
 
   place(p: Vector3, yaw: number) {
@@ -104,7 +131,7 @@ export class PlayerController {
     const k = this.keys;
     let fx = 0, fz = 0;
     if (this.enabled && this.busy <= 0) {
-      if (k.has('KeyW') || k.has('ArrowUp')) fz += 1;
+      if (k.has('KeyW') || k.has('ArrowUp') || this.walkChord) fz += 1;
       if (k.has('KeyS') || k.has('ArrowDown')) fz -= 1;
       if (k.has('KeyA')) fx -= 1;
       if (k.has('KeyD')) fx += 1;

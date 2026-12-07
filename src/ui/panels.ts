@@ -477,7 +477,7 @@ export function openSettings(api: GameApi) {
 export function controlsHelp(): HTMLElement {
   const k = (keys: string, what: string) => [h('span', null, ...keys.split(' ').map((x) => h('kbd', null, x))), h('span', null, what)];
   return h('div', { class: 'keys' },
-    k('W A S D', 'Walk (arrow keys also work)'), k('Shift', 'Run'), k('Drag', 'Mouse drag to look around; wheel to zoom'),
+    k('W A S D', 'Walk (arrow keys also work)'), k('Shift', 'Run'), k('Drag', 'Mouse drag to look around; wheel to zoom'), k('Both buttons', 'Hold both mouse buttons to walk forward'),
     k('E', 'Interact with what is in front of you'), k('M', 'Travel map'), k('I', 'Pack / inventory'), k('N', 'Notebook'),
     k('1 2 3', 'Drink, eat, use medical kit'), k('C', 'Make camp (sleep until morning)'), k('Right-mouse', 'Aim the rifle (if you own one); left click to fire'),
     k('Esc', 'Pause menu / close panel'),

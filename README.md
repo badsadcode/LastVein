@@ -25,6 +25,7 @@ It runs entirely in the browser (WebGPU, falling back to WebGL2) with no server.
 | W A S D | Walk (relative to the camera) |
 | Shift | Run |
 | Left-drag | Orbit the camera |
+| Both mouse buttons (hold) | Walk forward, steering with the mouse |
 | Wheel | Zoom |
 | ← → | Turn the camera |
 | Right mouse (hold), then left click | Aim and fire the rifle |
@@ -35,6 +36,8 @@ It runs entirely in the browser (WebGPU, falling back to WebGL2) with no server.
 | C | Make camp |
 | 1 / 2 / 3 | Drink / eat / bandage |
 | Esc | Pause (save, export, settings) |
+
+Vertical mouse look can be inverted in Settings.
 
 Saves are stored in the browser automatically. From the pause menu you can also export and
 import them as JSON files.
