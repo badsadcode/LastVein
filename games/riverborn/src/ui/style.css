@@ -56,7 +56,7 @@ select, input[type='text'] { font: inherit; background: #2a2416; color: var(--in
 .speed { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .compass { position: absolute; top: 4.6rem; left: 50%; transform: translateX(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(20, 24, 14, 0.55); display: flex; align-items: center; justify-content: center; }
 .compass .needle { color: #e24a2a; font-size: 1.2rem; display: inline-block; }
-.hint { position: absolute; bottom: 5.5rem; left: 50%; transform: translateX(-50%); max-width: 40rem; text-align: center; background: rgba(20, 24, 14, 0.7); padding: 0.5em 1em; border-radius: 8px; opacity: 0; transition: opacity 0.6s; }
+.hint { position: absolute; bottom: 11rem; left: 50%; transform: translateX(-50%); max-width: 40rem; text-align: center; background: rgba(20, 24, 14, 0.7); padding: 0.5em 1em; border-radius: 8px; opacity: 0; transition: opacity 0.6s; }
 .hint.show { opacity: 1; }
 .help { position: absolute; right: 1rem; bottom: 1rem; font-size: 0.85rem; background: rgba(20, 24, 14, 0.55); padding: 0.6rem 0.8rem; border-radius: 8px; line-height: 1.6; max-width: 27rem; }
 kbd { display: inline-block; padding: 0 0.35em; border: 1px solid var(--dim); border-radius: 3px; font-size: 0.8rem; font-family: inherit; background: rgba(0, 0, 0, 0.3); }
@@ -76,3 +76,21 @@ kbd { display: inline-block; padding: 0 0.35em; border: 1px solid var(--dim); bo
 .times td { padding: 0.25rem 0.6rem; }
 .times td:nth-child(2) { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
 .times td.new { color: var(--accent); }
+
+/* M1: prompts, timing meter, info cards, journal, finish */
+.prompt { position: absolute; top: 58%; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 14, 0.7); border: 1px solid #a07a3a; padding: 0.35em 0.9em; border-radius: 6px; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
+.prompt.show { opacity: 1; }
+.meter { position: absolute; left: calc(50% + 6rem); top: 50%; transform: translateY(-50%); width: 1.1rem; height: 9rem; background: rgba(0, 0, 0, 0.5); border: 1px solid #a07a3a; border-radius: 5px; }
+.meter .zone { position: absolute; left: 0; right: 0; background: rgba(224, 166, 62, 0.45); }
+.meter .fill { position: absolute; left: 0.2rem; right: 0.2rem; bottom: 0; background: var(--ink); border-radius: 3px; opacity: 0.85; }
+.meter .fill.hot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.meter span { position: absolute; left: 1.8rem; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 0.9rem; }
+.card-slot { position: absolute; right: 1rem; top: 3.2rem; max-width: 18rem; }
+.card { background: rgba(20, 24, 14, 0.75); border: 1px solid #6a5a3a; border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9rem; line-height: 1.45; }
+.card b { font-size: 1.05rem; color: #fbe7b8; }
+.card p { margin: 0.3rem 0 0; color: var(--dim); font-style: italic; }
+.good { color: #a8d870; }
+.journal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 28rem; }
+.journal p { color: var(--ink); }
+.journal p.note { color: var(--dim); }
+.finish .reply { color: #fbe7b8; font-style: italic; }

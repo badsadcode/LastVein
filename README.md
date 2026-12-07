@@ -10,7 +10,7 @@ site, with a launcher page that links to each game.
 | Game | Status | Folder |
 |---|---|---|
 | **The Lost Vein**: a frontier prospecting adventure, Arizona 1896 | Playable | [`games/lost-vein`](games/lost-vein/README.md) |
-| **Riverborn**: a relaxing river-and-timber journey, Africa c. 1900 | Prototype (M0): the river and the canoe | [`games/riverborn`](games/riverborn/Riverborn.md) |
+| **Riverborn**: a relaxing river-and-timber journey, Africa c. 1900 | Prototype (M1): the full loop: upriver, timber, raft, home | [`games/riverborn`](games/riverborn/Riverborn.md) |
 
 ## Layout
 

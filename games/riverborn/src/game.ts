@@ -1,26 +1,33 @@
-// The M0 journey: from the village, paddle upstream to the forest landing, then ride home.
-// Owns the scene, the fixed-step simulation, input, the chase camera, the HUD, the map and pause.
+// A trip on the river (M1, the full loop): paddle upriver from Bosambe to the forest landing,
+// fell and haul timber and build a raft, then float home and deliver the commission.
+// The Game owns the scene, the fixed-step clock, input, the chase camera, the HUD, the map, the
+// journal and pause; each act of the trip is a Mode (see modes/).
 
 import {
-  Color3, FreeCamera, LinesMesh, MeshBuilder, Scene, Vector3, type AbstractEngine,
+  Color3, Color4, FreeCamera, LinesMesh, MeshBuilder, Plane, Scene, Vector3, type AbstractEngine,
 } from '@babylonjs/core';
 import { RiverAudio } from './audio';
+import { CanoeMode } from './modes/canoe';
+import { ForestMode } from './modes/forest';
+import { RaftMode } from './modes/raft';
+import type { CameraRig, GameCtx, Journey, Mode } from './modes/types';
 import { CanoeView } from './render/canoe';
 import { Water } from './render/water';
 import { LOOK, buildWorld, type WorldView } from './render/world';
 import { RiverCourse } from './river/course';
-import { saveBest, loadBest, type Settings } from './settings';
-import { CanoeSim, type CanoeEvent, type WaterEnv } from './sim/canoe';
+import { loadBest, saveBest, type Settings } from './settings';
+import { CanoeSim, type WaterEnv } from './sim/canoe';
+import { MEETING_HOUSE, judge } from './sim/commission';
+import type { LogEnv } from './sim/logs';
+import { Valley } from './sim/valley';
 import { fmtTime, h, uiRoot } from './ui/dom';
 
-type Phase = 'up' | 'down' | 'done';
-
 export interface GameHooks {
-  /** Leave to the title screen / launcher. */
+  /** Leave to the launcher. */
   quit(): void;
   /** Start again (same or new river); the caller rebuilds the game. */
   restart(newRiver: boolean): void;
-  /** Settings changed (some need a restart, which the caller handles). */
+  /** Settings changed (saved by the caller). */
   settingsChanged(s: Settings, needsRebuild: boolean): void;
 }
 
@@ -29,23 +36,23 @@ const STEP = 1 / 60;
 export class Game {
   readonly scene: Scene;
   readonly course: RiverCourse;
-  readonly sim: CanoeSim;
+  readonly valley: Valley;
+  readonly canoe: CanoeSim;
+  readonly journey: Journey;
   private world: WorldView;
   private water: Water;
-  private view: CanoeView;
+  private canoeView: CanoeView;
   private cam: FreeCamera;
   private env: WaterEnv;
+  private logEnv: LogEnv;
+  private rig: CameraRig;
+  private ctx: GameCtx;
+  private mode: Mode;
+  private done = false;
   private acc = 0;
-  private t = 0;
-  private phase: Phase = 'up';
-  private runTime = 0;
-  private upTime = 0;
+  private clock = 0;
   private paused = false;
   private disposed = false;
-  // Camera orbit around the canoe (relative to its heading), pitch and distance.
-  private camYaw = 0;
-  private camPitch = 0.32;
-  private camDist = 9;
   private lookIdle = 10;
   private camPos = new Vector3();
   private keys = new Set<string>();
@@ -57,6 +64,7 @@ export class Game {
   private mapOpen = false;
   private bankPolys: { left: { x: number; z: number }[]; right: { x: number; z: number }[] } | null = null;
   private cleanup: (() => void)[] = [];
+  private unlocking = false;
 
   constructor(
     private engine: AbstractEngine,
@@ -69,36 +77,61 @@ export class Game {
     const scene = (this.scene = new Scene(engine));
     scene.skipPointerMovePicking = true;
     this.course = new RiverCourse(settings.seed);
-    this.world = buildWorld(scene, this.course, settings.quality);
+    this.valley = new Valley(this.course);
+    this.world = buildWorld(scene, this.course, this.valley, settings.quality);
     this.water = new Water(scene, this.course, engine.isWebGPU, settings.quality);
-    this.view = new CanoeView(scene);
-    const c = this.course;
+    this.canoeView = new CanoeView(scene);
+    const c = this.course, v = this.valley;
     this.env = { flowAt: (x, z) => c.flowAt(x, z), depthAt: (x, z) => c.depthAt(x, z), obstacles: c.obstacles };
+    this.logEnv = {
+      groundAt: (x, z) => v.groundAt(x, z),
+      depthAt: (x, z) => c.depthAt(x, z),
+      flowAt: (x, z) => c.flowAt(x, z),
+      frictionAt: (x, z) => v.frictionAt(x, z),
+      bay: v.landing.bay,
+      posts: [],
+    };
 
-    // Start at the village landing, facing upstream.
-    const v = c.landmarks.find((l) => l.id === 'village')!;
-    const vs = c.at(v.s);
-    // The deepest water within a few metres of the landing, so the canoe starts afloat.
-    let n = v.side * (vs.width / 2 - 5);
+    // Start at the village landing, in deep enough water, facing upstream.
+    const vl = c.landmarks.find((l) => l.id === 'village')!;
+    const vs = c.at(vl.s);
+    let n = vl.side * (vs.width / 2 - 5);
     for (let k = 5; k < vs.width / 2; k += 1) {
-      n = v.side * (vs.width / 2 - k);
-      const q = c.pointAt(v.s - 6, n);
+      n = vl.side * (vs.width / 2 - k);
+      const q = c.pointAt(vl.s - 6, n);
       if (c.depthAt(q.x, q.z) > 1.0) break;
     }
-    const start = c.pointAt(v.s - 6, n);
-    this.sim = new CanoeSim(start.x, start.z, vs.theta + Math.PI);
+    const start = c.pointAt(vl.s - 6, n);
+    this.canoe = new CanoeSim(start.x, start.z, vs.theta + Math.PI);
+    this.journey = { commission: MEETING_HOUSE, times: { up: 0, forest: 0, down: 0 }, logs: [], lashings: [] };
 
     this.cam = new FreeCamera('cam', new Vector3(start.x, 4, start.z - 10), scene);
     this.cam.minZ = 0.2;
     this.cam.maxZ = 2600;
     this.cam.fov = 0.9;
-    this.placeCamera(1);
+    this.rig = { target: new Vector3(start.x, 1, start.z), baseYaw: this.canoe.psi, yaw: 0, pitch: 0.32, dist: 9, recenter: true, shake: 0, freeMouse: false };
     engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, settings.quality === 'high' ? 1.5 : 1));
 
     this.buildHud();
+    const self = this;
+    this.ctx = {
+      scene, course: c, valley: v, world: this.world, water: this.water, canoeView: this.canoeView,
+      audio, settings, env: this.env, logEnv: this.logEnv, rig: this.rig, journey: this.journey, keys: this.keys,
+      get clock() { return self.clock; },
+      canoe: this.canoe,
+      hint: (t, s = 5) => this.hint(t, s),
+      prompt: (t) => { this.ui.prompt.textContent = t; this.ui.prompt.classList.toggle('show', !!t); },
+      meter: (m) => this.showMeter(m),
+      card: (n) => { this.ui.card.replaceChildren(...(n ? [n] : [])); this.ui.card.classList.toggle('hidden', !n); },
+      goto: (m) => this.goto(m),
+      pickWater: () => this.pickWater(),
+    };
+    this.mode = new CanoeMode(this.ctx);
+    this.modeChanged();
     this.bindInput();
-    this.hint('Paddle upstream to the forest landing — look for the red cloth. A / D or the mouse buttons to paddle, alternating.', 9);
+    this.placeCamera(1);
     engine.runRenderLoop(() => this.frame());
+    this.hint(`${MEETING_HOUSE.from}: "${MEETING_HOUSE.text}"`, 12);
   }
 
   // ------------------------------------------------------------------ loop
@@ -106,25 +139,22 @@ export class Game {
   private frame() {
     if (this.disposed) return;
     const dt = Math.min(0.1, this.engine.getDeltaTime() / 1000);
-    if (!this.paused) {
-      const scale = this.fastForward && !this.sim.stroke && !this.sim.holding && this.phase !== 'done' ? 3 : 1;
+    if (!this.paused && !this.done) {
+      const scale = this.fastForward && this.mode.canFastForward() ? 3 : 1;
       this.acc += dt * scale;
       let n = 0;
-      while (this.acc >= STEP && n++ < 24) {
-        this.sim.step(STEP, this.env);
+      while (this.acc >= STEP && n++ < 24 && !this.done) {
+        this.mode.step(STEP);
         this.acc -= STEP;
-        this.t += STEP;
-        if (this.phase !== 'done') this.runTime += STEP;
+        this.clock += STEP;
       }
       if (n >= 24) this.acc = 0;
-      for (const e of this.sim.drainEvents()) this.onEvent(e);
-      this.checkObjective();
-      this.audio.update(dt, this.sim.speed);
       this.lookIdle += dt;
       this.flowTimer -= dt;
       if (this.flowLines && this.flowTimer <= 0) this.drawFlow();
     }
-    this.view.update(this.sim, this.water.clock);
+    if (!this.done) this.mode.frame(dt);
+    this.audio.update(dt, this.mode.name === 'canoe' ? this.canoe.speed : this.mode.name === 'raft' ? 1 : 0.3);
     this.placeCamera(dt);
     this.water.update(this.paused ? 0 : dt, this.camPos, LOOK);
     this.updateHud(dt);
@@ -132,58 +162,52 @@ export class Game {
   }
 
   private placeCamera(dt: number) {
-    const s = this.sim;
-    // Drift back behind the canoe when the player hasn't looked around for a while.
-    if (this.lookIdle > 2.5) this.camYaw *= Math.exp(-dt * 0.8);
-    const yaw = s.psi + this.camYaw;
-    const d = this.camDist;
-    const target = new Vector3(s.x, 1.0, s.z);
+    const r = this.rig;
+    if (r.recenter && this.lookIdle > 2.5) r.yaw *= Math.exp(-dt * 0.8);
+    const yaw = r.baseYaw + r.yaw;
+    const t = r.target;
     const want = new Vector3(
-      s.x - Math.sin(yaw) * Math.cos(this.camPitch) * d,
-      1.0 + Math.sin(this.camPitch) * d,
-      s.z - Math.cos(yaw) * Math.cos(this.camPitch) * d,
+      t.x - Math.sin(yaw) * Math.cos(r.pitch) * r.dist,
+      t.y + Math.sin(r.pitch) * r.dist,
+      t.z - Math.cos(yaw) * Math.cos(r.pitch) * r.dist,
     );
-    const floor = Math.max(0.7, this.world.groundAt(want.x, want.z) + 1.2);
+    const floor = Math.max(0.7, this.valley.groundAt(want.x, want.z) + 1.2);
     if (want.y < floor) want.y = floor;
     const k = 1 - Math.exp(-dt * 6);
     this.camPos = Vector3.Lerp(this.camPos.lengthSquared() ? this.camPos : want, want, k);
     this.cam.position.copyFrom(this.camPos);
-    this.cam.setTarget(target);
+    if (r.shake > 0.01) {
+      this.cam.position.addInPlace(new Vector3((Math.random() - 0.5) * r.shake, (Math.random() - 0.5) * r.shake, (Math.random() - 0.5) * r.shake));
+      r.shake *= Math.exp(-dt * 5);
+    }
+    this.cam.setTarget(t);
   }
 
-  private onEvent(e: CanoeEvent) {
-    const s = this.sim;
-    switch (e) {
-      case 'catch':
-        if (s.stroke?.kind !== 'pole') this.audio.splash(s.stroke?.power ?? 1);
-        if (s.streak > 0 && s.stroke?.kind === 'forward' && s.stroke.power === 1) this.audio.kalimba(s.streak);
-        break;
-      case 'rushed': this.hint('Too quick — let each stroke finish before the next.', 3); break;
-      case 'tooDeep': this.hint('Too deep to pole here. The pole only reaches the bottom in the shallows.', 3); break;
-      case 'tired': this.hint('You are tiring. Rest your arms: drift, or hold on to the bank or a snag (E).', 4); break;
-      case 'ground': this.audio.scrape(); this.hint('Scraping the sandbar. Back off (S) or pole off (Q).', 3); break;
-      case 'bump': this.audio.bump(); break;
-      case 'grab': this.hint('Holding on. Catch your breath — E to let go.', 3); break;
-      case 'noGrip': this.hint('Nothing to hold on to here. Get close to the bank, a rock or a snag.', 3); break;
-      case 'release': break;
-    }
+  private goto(next: 'forest' | 'raft' | 'done') {
+    this.mode.dispose();
+    this.showMeter(null);
+    if (next === 'done') { this.done = true; this.finish(); return; }
+    this.mode = next === 'forest' ? new ForestMode(this.ctx) : new RaftMode(this.ctx);
+    this.modeChanged();
+    if (this.rig.freeMouse && document.pointerLockElement) { this.unlocking = true; document.exitPointerLock(); }
   }
 
-  private checkObjective() {
-    if (this.phase === 'done') return;
-    const target = this.phase === 'up' ? this.world.forest : this.world.village;
-    const d = Math.hypot(this.sim.x - target.x, this.sim.z - target.z);
-    if (d > 14) return;
-    if (this.phase === 'up') {
-      this.phase = 'down';
-      this.upTime = this.runTime;
-      this.audio.fanfare();
-      this.hint(`The forest landing, in ${fmtTime(this.upTime)}. In the full game, this is where the timber work begins. For now — let the river carry you home.`, 10);
-    } else {
-      this.phase = 'done';
-      this.audio.fanfare();
-      this.finish();
-    }
+  private modeChanged() {
+    this.ui.panel.replaceChildren(this.mode.panel());
+    const lines = [...this.mode.help(),
+      [h('kbd', null, 'M'), ' map  ', h('kbd', null, 'J'), ' journal  ', h('kbd', null, 'F3'), ' currents  ', h('kbd', null, 'H'), ' hide help'],
+      ['Click to look around with the mouse · wheel to zoom · ', h('kbd', null, 'Esc'), ' pause']];
+    this.ui.help.replaceChildren(h('b', null, this.mode.name === 'canoe' ? 'Paddling' : this.mode.name === 'forest' ? 'In the forest' : 'On the raft'),
+      ...lines.map((l) => h('div', null, ...l)));
+  }
+
+  /** The point on the water surface under the mouse pointer. */
+  private pickWater(): { x: number; z: number } | null {
+    const ray = this.scene.createPickingRay(this.scene.pointerX, this.scene.pointerY, null, this.cam);
+    const d = ray.intersectsPlane(Plane.FromPositionAndNormal(Vector3.Zero(), Vector3.Up()));
+    if (d === null) return null;
+    const p = ray.origin.add(ray.direction.scale(d));
+    return { x: p.x, z: p.z };
   }
 
   // ------------------------------------------------------------------ input
@@ -193,63 +217,58 @@ export class Game {
       t.addEventListener(type, f as EventListener, opts);
       this.cleanup.push(() => t.removeEventListener(type, f as EventListener, opts));
     };
-    const stroke = (side: 'left' | 'right') => { if (!this.paused && this.phase !== 'done') this.sim.paddle(side); };
     on(window, 'keydown', (e) => {
-      if (e.repeat) { if (e.code === 'Tab') e.preventDefault(); return; }
+      if (['Tab', 'Space', 'F3'].includes(e.code)) e.preventDefault();
+      if (e.repeat) return;
       const k = e.code;
       this.keys.add(k);
-      if (k === 'Escape') { this.togglePause(); return; }
-      if (this.paused) return;
+      if (k === 'Escape') { if (this.mapOpen) this.toggleMap(); else this.togglePause(); return; }
+      if (this.paused || this.done) return;
       switch (k) {
-        case 'KeyA': stroke('left'); break;
-        case 'KeyD': stroke('right'); break;
-        case 'KeyS': this.sim.backPaddle(); break;
-        case 'KeyQ': this.sim.pole(this.env); break;
-        case 'KeyE': this.sim.toggleHold(this.env); break;
-        case 'Tab': e.preventDefault(); this.fastForward = true; break;
-        case 'KeyM': this.toggleMap(); break;
-        case 'KeyH': this.ui.help.classList.toggle('hidden'); break;
-        case 'F3': e.preventDefault(); this.toggleFlow(); break;
+        case 'Tab': this.fastForward = true; return;
+        case 'KeyM': this.toggleMap(); return;
+        case 'KeyJ': this.toggleJournal(); return;
+        case 'KeyH': this.ui.help.classList.toggle('hidden'); return;
+        case 'F3': this.toggleFlow(); return;
       }
+      this.mode.key(k, true);
     });
     on(window, 'keyup', (e) => {
       this.keys.delete(e.code);
-      if (e.code === 'KeyA') this.sim.release('left');
-      if (e.code === 'KeyD') this.sim.release('right');
       if (e.code === 'Tab') this.fastForward = false;
+      if (!this.paused && !this.done) this.mode.key(e.code, false);
     });
     on(window, 'blur', () => { this.keys.clear(); this.fastForward = false; });
     on(this.canvas, 'contextmenu', (e) => e.preventDefault());
     on(this.canvas, 'pointerdown', (e) => {
       this.canvas.focus();
-      if (this.paused) return;
-      if (document.pointerLockElement !== this.canvas) {
+      if (this.paused || this.done) return;
+      if (!this.rig.freeMouse && document.pointerLockElement !== this.canvas) {
         void this.canvas.requestPointerLock?.();
-        return; // the click that captures the mouse isn't a stroke
+        return; // the click that captures the mouse isn't an action
       }
-      if (e.button === 0) stroke('left');
-      else if (e.button === 2) stroke('right');
+      this.mode.pointer(e.button, true);
     });
-    on(window, 'pointerup', (e) => {
-      if (e.button === 0) this.sim.release('left');
-      else if (e.button === 2) this.sim.release('right');
-    });
+    on(window, 'pointerup', (e) => { if (!this.paused && !this.done) this.mode.pointer(e.button, false); });
     on(window, 'pointermove', (e) => {
       if (document.pointerLockElement !== this.canvas || this.paused) return;
-      this.camYaw += e.movementX * 0.0035;
-      this.camPitch += e.movementY * 0.0035 * (this.settings.invertLook ? 1 : -1);
-      this.camPitch = Math.max(0.05, Math.min(1.25, this.camPitch));
+      this.rig.yaw += e.movementX * 0.0035;
+      this.rig.pitch += e.movementY * 0.0035 * (this.settings.invertLook ? 1 : -1);
+      this.rig.pitch = Math.max(0.02, Math.min(1.3, this.rig.pitch));
       this.lookIdle = 0;
     });
     on(this.canvas, 'wheel', (e) => {
       e.preventDefault();
-      this.camDist = Math.max(4.5, Math.min(26, this.camDist * Math.exp(e.deltaY * 0.001)));
+      if (this.mode.wheel?.(e.deltaY)) return;
+      this.rig.dist = Math.max(3, Math.min(40, this.rig.dist * Math.exp(e.deltaY * 0.001)));
     }, { passive: false });
     on(document, 'pointerlockchange', () => {
       // Esc releases the mouse before any keydown reaches the page: treat that as "pause".
-      if (document.pointerLockElement !== this.canvas && !this.paused && this.phase !== 'done' && !this.disposed) this.togglePause();
+      const lost = document.pointerLockElement !== this.canvas;
+      if (lost && this.unlocking) { this.unlocking = false; return; }
+      if (lost && !this.rig.freeMouse && !this.paused && !this.done && !this.disposed) this.togglePause();
     });
-    on(document, 'visibilitychange', () => { if (document.hidden && !this.paused && this.phase !== 'done') this.togglePause(); });
+    on(document, 'visibilitychange', () => { if (document.hidden && !this.paused && !this.done) this.togglePause(); });
   }
 
   // ------------------------------------------------------------------ HUD
@@ -257,63 +276,49 @@ export class Game {
   private buildHud() {
     const root = uiRoot();
     root.innerHTML = '';
-    const pips = h('div', { class: 'pips' }, ...[0, 1, 2, 3].map(() => h('i')));
     this.ui = {
-      stamina: h('div', { class: 'bar-fill' }),
-      pips,
+      panel: h('div', { class: 'hud-left' }),
       objective: h('div', { class: 'objective' }),
       timer: h('div', { class: 'timer' }),
-      speed: h('div', { class: 'speed' }),
       hint: h('div', { class: 'hint' }),
-      help: h('div', { class: 'help' },
-        h('b', null, 'Paddling'),
-        h('div', null, h('kbd', null, 'A'), ' / ', h('kbd', null, 'D'), ' or left / right mouse — stroke on that side'),
-        h('div', null, 'Alternate sides in a steady rhythm; hold a stroke to sweep (turn)'),
-        h('div', null, h('kbd', null, 'S'), ' back stroke  ', h('kbd', null, 'Q'), ' pole (shallows)  ', h('kbd', null, 'E'), ' hold the bank'),
-        h('div', null, h('kbd', null, 'Tab'), ' drift faster  ', h('kbd', null, 'M'), ' map  ', h('kbd', null, 'F3'), ' currents  ', h('kbd', null, 'H'), ' hide help'),
-        h('div', null, 'Click to look around with the mouse · wheel to zoom · ', h('kbd', null, 'Esc'), ' pause'),
-      ),
+      prompt: h('div', { class: 'prompt' }),
+      meter: h('div', { class: 'meter hidden' }, h('div', { class: 'zone' }), h('div', { class: 'fill' }), h('span', null)),
+      card: h('div', { class: 'card-slot hidden' }),
+      help: h('div', { class: 'help' }),
       compass: h('div', { class: 'compass' }, h('span', { class: 'needle' }, '▲')),
       backend: h('div', { class: 'backend' }, this.backend),
     };
-    const hud = h('div', { class: 'hud' },
+    root.appendChild(h('div', { class: 'hud' },
       h('div', { class: 'hud-top' }, this.ui.objective, this.ui.timer),
-      h('div', { class: 'hud-left' },
-        h('div', { class: 'label' }, 'Stamina'),
-        h('div', { class: 'bar' }, this.ui.stamina),
-        h('div', { class: 'label' }, 'Rhythm'),
-        pips,
-        this.ui.speed,
-      ),
-      this.ui.compass,
-      this.ui.hint,
-      this.ui.help,
-      this.ui.backend,
-    );
-    root.appendChild(hud);
+      this.ui.panel, this.ui.compass, this.ui.meter, this.ui.prompt, this.ui.hint, this.ui.card, this.ui.help, this.ui.backend,
+    ));
+  }
+
+  private showMeter(m: { value: number; zone: [number, number]; label: string } | null) {
+    const el = this.ui.meter;
+    el.classList.toggle('hidden', !m);
+    if (!m) return;
+    const [zone, fill, label] = [...el.children] as HTMLElement[];
+    zone.style.bottom = `${m.zone[0] * 100}%`;
+    zone.style.height = `${(Math.min(1, m.zone[1]) - m.zone[0]) * 100}%`;
+    fill.style.height = `${Math.min(1, Math.max(0, m.value)) * 100}%`;
+    fill.classList.toggle('hot', m.value >= m.zone[0] && m.value <= m.zone[1]);
+    label.textContent = m.label;
   }
 
   private updateHud(dt: number) {
-    const s = this.sim;
-    this.ui.stamina.style.width = `${Math.round(s.stamina * 100)}%`;
-    this.ui.stamina.classList.toggle('low', s.stamina < 0.25);
-    [...this.ui.pips.children].forEach((p, i) => p.classList.toggle('on', i < s.streak));
-    this.ui.speed.textContent = `${(s.speed * 3.6).toFixed(1)} km/h${s.holding ? ' · holding on' : s.grounded ? ' · aground' : ''}${this.fastForward ? ' · ⏩' : ''}`;
-    this.ui.timer.textContent = fmtTime(this.runTime);
-    if (this.phase !== 'done') {
-      const target = this.phase === 'up' ? 'forest' : 'village';
-      const l = this.course.landmarks.find((m) => m.id === target)!;
-      const here = this.course.project(s.x, s.z).s;
-      const left = Math.max(0, Math.abs(l.s - here));
-      const dir = l.s < here ? 'upstream' : 'downstream';
-      this.ui.objective.textContent = this.phase === 'up'
-        ? `Paddle to the forest landing · ${Math.round(left)} m ${dir}`
-        : `Return to the village · ${Math.round(left)} m ${dir}`;
-      // The compass points at the target.
-      const tp = this.phase === 'up' ? this.world.forest : this.world.village;
-      const camYaw = s.psi + this.camYaw;
-      const bearing = Math.atan2(tp.x - s.x, tp.z - s.z) - camYaw;
-      (this.ui.compass.firstChild as HTMLElement).style.transform = `rotate(${bearing}rad)`;
+    const t = this.journey.times;
+    this.ui.timer.textContent = fmtTime(t.up + t.forest + t.down);
+    if (!this.done) {
+      this.ui.objective.textContent = this.mode.objective();
+      const g = this.mode.goal();
+      const needle = this.ui.compass.firstChild as HTMLElement;
+      this.ui.compass.classList.toggle('hidden', !g);
+      if (g) {
+        const camYaw = this.rig.baseYaw + this.rig.yaw;
+        const bearing = Math.atan2(g.x - this.rig.target.x, g.z - this.rig.target.z) - camYaw;
+        needle.style.transform = `rotate(${bearing}rad)`;
+      }
     }
     if (this.hintTimer > 0) {
       this.hintTimer -= dt;
@@ -326,6 +331,19 @@ export class Game {
     this.ui.hint.textContent = text;
     this.ui.hint.classList.add('show');
     this.hintTimer = secs;
+  }
+
+  private toggleJournal() {
+    const open = document.querySelector('.journal');
+    if (open) { open.remove(); return; }
+    const c = this.journey.commission;
+    uiRoot().appendChild(h('div', { class: 'journal panel' },
+      h('h2', null, 'Journal'),
+      h('b', null, c.title),
+      h('p', null, `${c.from}: "${c.text}"`),
+      h('p', null, `Wanted: ${c.beams} hardwood beams (mahogany or iroko), at least ${c.beamLength} m long.`),
+      h('p', { class: 'note' }, 'J to close'),
+    ));
   }
 
   // ------------------------------------------------------------------ map
@@ -361,7 +379,6 @@ export class Game {
     const span = Math.max(maxX - minX, maxZ - minZ) * 1.1;
     const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
     const W = el.width;
-    // North (+z, upstream) at the top.
     const P = (x: number, z: number): [number, number] => [W / 2 + ((x - cx) / span) * W, W / 2 - ((z - cz) / span) * W];
     g.fillStyle = '#3f5a2a';
     g.fillRect(0, 0, W, W);
@@ -374,7 +391,7 @@ export class Game {
     g.strokeStyle = '#d9c99a';
     g.lineWidth = 1;
     g.stroke();
-    const mark = (v: Vector3, color: string, label: string) => {
+    const mark = (v: { x: number; z: number }, color: string, label: string) => {
       const [x, y] = P(v.x, v.z);
       g.fillStyle = color;
       g.beginPath();
@@ -384,12 +401,13 @@ export class Game {
       g.font = '14px Georgia, serif';
       g.fillText(label, x + 9, y + 5);
     };
-    mark(this.world.village, '#e8b04a', 'Village');
-    mark(this.world.forest, '#d23a24', 'Forest landing');
-    const [x, y] = P(this.sim.x, this.sim.z);
+    mark(this.world.village, '#e8b04a', 'Bosambe');
+    mark(this.valley.landing.bay, '#d23a24', 'Forest landing');
+    const me = this.rig.target;
+    const [x, y] = P(me.x, me.z);
     g.save();
     g.translate(x, y);
-    g.rotate(this.sim.psi);
+    g.rotate(this.rig.baseYaw + (this.mode.name === 'forest' ? this.rig.yaw : 0));
     g.fillStyle = '#fff';
     g.beginPath();
     g.moveTo(0, -9);
@@ -413,8 +431,8 @@ export class Game {
   private drawFlow() {
     this.flowTimer = 0.3;
     const lines: Vector3[][] = [];
-    const colors: import('@babylonjs/core').Color4[][] = [];
-    const s = this.sim;
+    const colors: Color4[][] = [];
+    const s = this.rig.target;
     for (let i = -10; i <= 10; i++)
       for (let j = -10; j <= 10; j++) {
         const x = Math.round(s.x / 4) * 4 + i * 4, z = Math.round(s.z / 4) * 4 + j * 4;
@@ -436,7 +454,7 @@ export class Game {
   // ------------------------------------------------------------------ pause and finish
 
   private togglePause() {
-    if (this.phase === 'done') return;
+    if (this.done) return;
     this.paused = !this.paused;
     document.querySelector('.pause')?.remove();
     this.audio.suspend(this.paused);
@@ -446,13 +464,15 @@ export class Game {
     const sel = <T extends string>(value: T, opts: [T, string][], onChange: (v: T) => void) =>
       h('select', { onchange: (e: Event) => onChange((e.target as HTMLSelectElement).value as T) },
         ...opts.map(([v, label]) => h('option', { value: v, selected: v === value }, label)));
+    const check = (label: string, value: boolean, set: (v: boolean) => void) =>
+      h('label', null, h('input', { type: 'checkbox', checked: value, onchange: (e: Event) => { set((e.target as HTMLInputElement).checked); this.hooks.settingsChanged(s, false); } }), ` ${label}`);
     const note = h('div', { class: 'note' });
-    const panel = h('div', { class: 'pause' },
+    uiRoot().appendChild(h('div', { class: 'pause' },
       h('div', { class: 'panel' },
         h('h2', null, 'Paused'),
         h('button', { onclick: () => this.togglePause() }, 'Resume'),
         h('label', null, 'Quality ', sel(s.quality, [['high', 'High'], ['low', 'Low (older PCs)']], (v) => {
-          s.quality = v; this.hooks.settingsChanged(s, false); note.textContent = 'Applies when you restart the run.';
+          s.quality = v; this.hooks.settingsChanged(s, false); note.textContent = 'Applies when you restart the trip.';
         })),
         h('label', null, 'Renderer ', sel(s.renderer, [['auto', 'Auto (WebGPU if available)'], ['webgl', 'WebGL']], (v) => {
           s.renderer = v; this.hooks.settingsChanged(s, false); note.textContent = 'Applies after reloading the page.';
@@ -460,39 +480,44 @@ export class Game {
         h('label', null, 'Volume ', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, oninput: (e: Event) => {
           s.volume = Number((e.target as HTMLInputElement).value); this.audio.setVolume(s.volume); this.hooks.settingsChanged(s, false);
         } })),
-        h('label', null, h('input', { type: 'checkbox', checked: s.invertLook, onchange: (e: Event) => {
-          s.invertLook = (e.target as HTMLInputElement).checked; this.hooks.settingsChanged(s, false);
-        } }), ' Invert mouse look up/down'),
+        check('Invert mouse look up/down', s.invertLook, (v) => { s.invertLook = v; }),
+        check('Timing assist (every stroke counts as good)', s.assist, (v) => { s.assist = v; }),
         note,
         h('div', { class: 'row' },
-          h('button', { onclick: () => this.hooks.restart(false) }, 'Restart run'),
+          h('button', { onclick: () => this.hooks.restart(false) }, 'Restart trip'),
           h('button', { onclick: () => this.hooks.restart(true) }, 'New river'),
         ),
         h('button', { class: 'secondary', onclick: () => this.hooks.quit() }, '← All games'),
         h('div', { class: 'note' }, `River #${s.seed} · ${this.backend}`),
-      ));
-    uiRoot().appendChild(panel);
+      )));
   }
 
   private finish() {
     if (document.pointerLockElement) document.exitPointerLock();
+    const raft = this.mode instanceof RaftMode ? this.mode.raft : null;
+    const delivered = raft ? raft.parts.map((p) => p.log) : [];
+    const d = judge(this.journey.commission, delivered);
+    const t = this.journey.times, total = t.up + t.forest + t.down;
     const seed = this.settings.seed;
     const best = loadBest(seed);
-    const total = this.runTime, up = this.upTime;
-    const newUp = !best.up || up < best.up, newTotal = !best.total || total < best.total;
-    saveBest(seed, { up: newUp ? up : best.up, total: newTotal ? total : best.total });
-    const row = (label: string, t: number, prev: number | undefined, isNew: boolean) =>
-      h('tr', null, h('td', null, label), h('td', null, fmtTime(t)), h('td', { class: isNew ? 'new' : '' }, isNew ? (prev ? `best! (was ${fmtTime(prev)})` : 'first time') : `best ${fmtTime(prev!)}`));
+    const newBest = d.complete && (!best.total || total < best.total);
+    if (newBest) saveBest(seed, { up: best.up && best.up < t.up ? best.up : t.up, total });
+    const row = (label: string, v: string) => h('tr', null, h('td', null, label), h('td', null, v));
     uiRoot().appendChild(h('div', { class: 'pause' },
-      h('div', { class: 'panel' },
-        h('h2', null, 'Home again'),
-        h('p', null, 'The village fires are lit as you draw the canoe up on the sand.'),
+      h('div', { class: 'panel finish' },
+        h('h2', null, d.complete ? 'Home with the beams' : 'Home again'),
+        h('p', null, 'Drums roll out across the water as the raft noses onto the sand at Bosambe. Children race along the bank shouting Kito\'s name.'),
+        h('p', { class: 'reply' }, `${this.journey.commission.from}: ${d.reply}`),
         h('table', { class: 'times' },
-          row('Upriver', up, best.up, newUp),
-          row('Round trip', total, best.total, newTotal),
+          row('Beams', `${d.beams} of ${this.journey.commission.beams}`),
+          row('Timber', `${d.logs} logs · worth ${d.value} cowries`),
+          row('Upriver', fmtTime(t.up)),
+          row('In the forest', fmtTime(t.forest)),
+          row('Downriver', fmtTime(t.down)),
+          row('Whole trip', `${fmtTime(total)}${newBest ? ' — best yet!' : best.total ? ` (best ${fmtTime(best.total)})` : ''}`),
         ),
         h('div', { class: 'row' },
-          h('button', { onclick: () => this.hooks.restart(false) }, 'Paddle again'),
+          h('button', { onclick: () => this.hooks.restart(false) }, 'Another trip'),
           h('button', { onclick: () => this.hooks.restart(true) }, 'New river'),
         ),
         h('button', { class: 'secondary', onclick: () => this.hooks.quit() }, '← All games'),
@@ -504,12 +529,13 @@ export class Game {
     this.cleanup.forEach((f) => f());
     this.engine.stopRenderLoop();
     if (document.pointerLockElement) document.exitPointerLock();
+    this.mode.dispose();
     this.scene.dispose();
     uiRoot().innerHTML = '';
   }
 
   /** For automated tests and debugging. */
   debug() {
-    return { sim: this.sim, course: this.course, world: this.world, phase: this.phase, runTime: this.runTime, cam: this.camPos };
+    return { canoe: this.canoe, course: this.course, valley: this.valley, world: this.world, mode: this.mode, journey: this.journey, rig: this.rig, done: this.done };
   }
 }

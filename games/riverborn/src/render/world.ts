@@ -9,6 +9,9 @@ import {
 import { Rng, fbm, makeNoise2D } from '../../../../shared/rng';
 import type { RiverCourse } from '../river/course';
 import type { WaterLook } from './water';
+import { CHUTE_MUD, type Valley } from '../sim/valley';
+
+const CHUTE_COLOR = new Color3(0.27, 0.19, 0.12);
 
 export type Quality = 'low' | 'high';
 
@@ -34,7 +37,7 @@ export interface WorldView {
   forest: Vector3;
 }
 
-export function buildWorld(scene: Scene, course: RiverCourse, quality: Quality): WorldView {
+export function buildWorld(scene: Scene, course: RiverCourse, valley: Valley, quality: Quality): WorldView {
   scene.clearColor = Color4.FromColor3(LOOK.skyHorizon, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogDensity = LOOK.fogDensity;
@@ -52,17 +55,16 @@ export function buildWorld(scene: Scene, course: RiverCourse, quality: Quality):
   sun.specular = Color3.Black();
 
   const noise = makeNoise2D(course.seed ^ 0x7a11);
-  const hills = (x: number, z: number) => 2.5 + 9 * fbm(noise, x * 0.006, z * 0.006, 3);
-  const groundAt = (x: number, z: number) => course.groundAt(x, z, hills);
+  const groundAt = (x: number, z: number) => valley.groundAt(x, z);
 
   buildSky(scene);
   buildMountains(scene, course);
   const mats = new Mats(scene);
-  buildTerrain(scene, course, groundAt, quality, mats, noise);
+  buildTerrain(scene, course, valley, quality, mats, noise);
   const clear = landmarkClearings(course);
-  buildJungle(scene, course, groundAt, quality, mats, clear);
+  buildJungle(scene, course, valley, quality, mats, clear);
   const village = buildVillage(scene, course, groundAt, mats);
-  const forest = buildForestLanding(scene, course, groundAt, mats);
+  const forest = buildForestLanding(scene, course, valley, mats);
   buildObstacles(scene, course, mats);
   return { groundAt, village, forest };
 }
@@ -157,7 +159,8 @@ function buildMountains(scene: Scene, course: RiverCourse) {
 /** Distance (m) beyond the waterline at which the canopy surface takes over from real trees. */
 const CANOPY_START = 30;
 
-function buildTerrain(scene: Scene, course: RiverCourse, groundAt: (x: number, z: number) => number, quality: Quality, mats: Mats, noise: ReturnType<typeof makeNoise2D>) {
+function buildTerrain(scene: Scene, course: RiverCourse, valley: Valley, quality: Quality, mats: Mats, noise: ReturnType<typeof makeNoise2D>) {
+  const groundAt = (x: number, z: number) => valley.groundAt(x, z);
   const corridor = quality === 'high' ? 320 : 220;
   const TILE = 96;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -176,9 +179,9 @@ function buildTerrain(scene: Scene, course: RiverCourse, groundAt: (x: number, z
       if (off > corridor + TILE * 0.7) continue;
       ground.push(heightTile(scene, x0, z0, TILE, gStep, (x, z) => {
         const y = groundAt(x, z);
-        return { y, color: groundColor(course, x, z, y, noise) };
+        return { y, color: valley.frictionAt(x, z) === CHUTE_MUD && y > -0.3 ? CHUTE_COLOR : groundColor(course, x, z, y, noise) };
       }));
-      if (off > CANOPY_START - TILE) canopy.push(heightTile(scene, x0, z0, TILE, cStep, (x, z) => canopyPoint(course, groundAt, x, z, noise)));
+      if (off > CANOPY_START - TILE) canopy.push(heightTile(scene, x0, z0, TILE, cStep, (x, z) => canopyPoint(course, valley, x, z, noise)));
     }
   const g = Mesh.MergeMeshes(ground, true, true)!;
   g.name = 'terrain';
@@ -235,13 +238,14 @@ function groundColor(course: RiverCourse, x: number, z: number, y: number, noise
 }
 
 /** The canopy surface: hidden below ground near the river, a bumpy green roof of forest beyond. */
-function canopyPoint(course: RiverCourse, groundAt: (x: number, z: number) => number, x: number, z: number, noise: ReturnType<typeof makeNoise2D>): { y: number; color: Color3 } {
+function canopyPoint(course: RiverCourse, valley: Valley, x: number, z: number, noise: ReturnType<typeof makeNoise2D>): { y: number; color: Color3 } {
   const p = course.project(x, z);
   const off = Math.abs(p.n) - p.sample.width / 2;
-  const g = groundAt(x, z);
+  const g = valley.groundAt(x, z);
   const crowns = fbm(noise, x * 0.045, z * 0.045, 3);
   const top = 17 + 9 * crowns + 4 * fbm(noise, x * 0.011 + 40, z * 0.011, 2);
-  const y = off < CANOPY_START ? g - 4 : g + top;
+  // Hidden near the river, and over the worked-open forest at the landing.
+  const y = off < CANOPY_START || valley.inClearing(x, z, 10) ? g - 4 : g + top;
   // Lit crowns are lighter; hollows between them darker. A few emergent trees catch more light.
   const shade = 0.55 + 0.6 * crowns;
   const base = Color3.Lerp(new Color3(0.13, 0.24, 0.08), new Color3(0.27, 0.38, 0.12), fbm(noise, x * 0.02 + 9, z * 0.02, 2));
@@ -387,10 +391,11 @@ function plant(mesh: Mesh, mats: Mats, list: Matrix[]) {
 
 /** Places along the bank kept clear of trees (the village and the forest landing). */
 function landmarkClearings(course: RiverCourse): { s: number; side: number; reach: number; len: number }[] {
-  return course.landmarks.map((l) => ({ s: l.s, side: l.side, reach: l.id === 'village' ? 40 : 16, len: l.id === 'village' ? 45 : 16 }));
+  return course.landmarks.filter((l) => l.id === 'village').map((l) => ({ s: l.s, side: l.side, reach: 40, len: 45 }));
 }
 
-function buildJungle(scene: Scene, course: RiverCourse, groundAt: (x: number, z: number) => number, quality: Quality, mats: Mats, clear: ReturnType<typeof landmarkClearings>) {
+function buildJungle(scene: Scene, course: RiverCourse, valley: Valley, quality: Quality, mats: Mats, clear: ReturnType<typeof landmarkClearings>) {
+  const groundAt = (x: number, z: number) => valley.groundAt(x, z);
   const rng = new Rng(course.seed ^ 0x7ee5);
   const trees = [0, 1, 2].map((i) => broadleaf(scene, rng, rng.range(16, 24), i));
   const tall = emergent(scene, rng, 0);
@@ -416,7 +421,7 @@ function buildJungle(scene: Scene, course: RiverCourse, groundAt: (x: number, z:
         const p = course.pointAt(s + rng.range(-2, 2), n);
         const y = groundAt(p.x, p.z);
         if (y < 0.15) continue; // sandbars and shallows stay open
-        if (inClearing(s, side, o)) continue;
+        if (inClearing(s, side, o) || valley.inClearing(p.x, p.z, 2)) continue;
         const r = rng.next();
         if (o < 3.5) {
           if (r < 0.3) place(p.x, p.z, rng.range(0.8, 1.3), lists.reeds, 0.1);
@@ -432,7 +437,7 @@ function buildJungle(scene: Scene, course: RiverCourse, groundAt: (x: number, z:
         // Undergrowth between the trees near the water, so the forest reads as a wall, not a colonnade.
         if (o < 16 && rng.chance(0.6)) {
           const q = course.pointAt(s + rng.range(-3, 3), side * (c.width / 2 + o + rng.range(-2, 2)));
-          if (groundAt(q.x, q.z) > 0.15) place(q.x, q.z, rng.range(1.0, 1.7), lists.bushes[rng.int(0, 1)]);
+          if (groundAt(q.x, q.z) > 0.15 && !valley.inClearing(q.x, q.z, 2)) place(q.x, q.z, rng.range(1.0, 1.7), lists.bushes[rng.int(0, 1)]);
         }
       }
     }
@@ -515,12 +520,15 @@ function buildVillage(scene: Scene, course: RiverCourse, groundAt: (x: number, z
   return new Vector3(land.x, 0, land.z);
 }
 
-/** The forest landing: a felled hardwood on the bank and a pole with a red cloth to spot it from the water. */
-function buildForestLanding(scene: Scene, course: RiverCourse, groundAt: (x: number, z: number) => number, mats: Mats): Vector3 {
-  const l = course.landmarks.find((m) => m.id === 'forest')!;
-  const c = course.at(l.s);
-  const p = course.pointAt(l.s, l.side * (c.width / 2 + 3));
-  const y = groundAt(p.x, p.z);
+/**
+ * The forest landing: a pole with a red cloth to spot it from the water, the mud chute with its
+ * stakes, a pile of skids, and the vine boom that keeps floating logs in the bay.
+ */
+function buildForestLanding(scene: Scene, course: RiverCourse, valley: Valley, mats: Mats): Vector3 {
+  const L = valley.landing;
+  const g = (x: number, z: number) => valley.groundAt(x, z);
+  const yawAlong = Math.atan2(L.along.x, L.along.z);
+  const fp = valley.world(3, 9);
   const pole = MeshBuilder.CreateCylinder('p', { height: 6, diameter: 0.16, tessellation: 6 }, scene);
   pole.position.y = 3;
   const cloth = MeshBuilder.CreateBox('c', { width: 1.4, height: 0.8, depth: 0.04 }, scene);
@@ -528,14 +536,48 @@ function buildForestLanding(scene: Scene, course: RiverCourse, groundAt: (x: num
   partsMesh(scene, 'flag', [
     { mesh: pole, color: new Color3(0.42, 0.32, 0.22) },
     { mesh: cloth, color: new Color3(0.85, 0.2, 0.12) },
-  ], mats, new Vector3(p.x, y, p.z), c.theta);
-  const lp = course.pointAt(l.s + 6, l.side * (c.width / 2 + 8));
-  const log = MeshBuilder.CreateCylinder('l', { height: 11, diameter: 1.1, tessellation: 9 }, scene);
-  log.rotation.z = Math.PI / 2;
-  log.position.y = 0.5;
-  partsMesh(scene, 'log', [{ mesh: log, color: new Color3(0.5, 0.36, 0.24) }], mats, new Vector3(lp.x, groundAt(lp.x, lp.z), lp.z), c.theta + 0.4);
-  const land = course.pointAt(l.s, l.side * (c.width / 2 - 3));
-  return new Vector3(land.x, 0, land.z);
+  ], mats, new Vector3(fp.x, g(fp.x, fp.z), fp.z), yawAlong + Math.PI / 2);
+  // Stakes along both sides of the chute.
+  const wood = new Color3(0.4, 0.31, 0.22);
+  for (let u = 0; u <= L.chute.length; u += 3)
+    for (const v of [-L.chute.halfWidth - 0.4, L.chute.halfWidth + 0.4]) {
+      const p = valley.world(u, v);
+      const st = MeshBuilder.CreateCylinder('stake', { height: 1.1, diameterTop: 0.06, diameterBottom: 0.12, tessellation: 5 }, scene);
+      st.position.y = 0.4;
+      partsMesh(scene, 'stake', [{ mesh: st, color: wood }], mats, new Vector3(p.x, g(p.x, p.z), p.z), 0);
+    }
+  // The skid pile: a neat stack of thin poles.
+  const pile: Part[] = [];
+  for (let k = 0; k < 8; k++) {
+    const sk = MeshBuilder.CreateCylinder('sk', { height: 3, diameter: 0.16, tessellation: 6 }, scene);
+    sk.rotation.x = Math.PI / 2;
+    sk.position.set((k % 4) * 0.18 - 0.27 + (k >= 4 ? 0.09 : 0), 0.08 + (k >= 4 ? 0.15 : 0), 0);
+    pile.push({ mesh: sk, color: new Color3(0.55, 0.45, 0.32) });
+  }
+  partsMesh(scene, 'skidPile', pile, mats, new Vector3(L.skidPile.x, g(L.skidPile.x, L.skidPile.z), L.skidPile.z), Math.atan2(L.inland.x, L.inland.z));
+  // The boom: floats on a vine in an arc around the bay, tied to stakes on the bank.
+  const pts: Vector3[] = [];
+  for (let k = 0; k <= 14; k++) {
+    const a = Math.PI / 2 + (k / 14) * Math.PI;
+    const r = L.bay.r + 1.5;
+    const x = L.bay.x + L.inland.x * Math.cos(a) * r + L.along.x * Math.sin(a) * r;
+    const z = L.bay.z + L.inland.z * Math.cos(a) * r + L.along.z * Math.sin(a) * r;
+    pts.push(new Vector3(x, 0.08, z));
+    if (k % 2 === 0) {
+      const fl = MeshBuilder.CreateCylinder('float', { height: 1.2, diameter: 0.3, tessellation: 6 }, scene);
+      fl.rotation.z = Math.PI / 2;
+      partsMesh(scene, 'boomFloat', [{ mesh: fl, color: new Color3(0.5, 0.42, 0.3) }], mats, new Vector3(x, 0.02, z), Math.atan2(x - L.bay.x, z - L.bay.z));
+    }
+  }
+  for (const p of [pts[0], pts[pts.length - 1]]) {
+    const st = MeshBuilder.CreateCylinder('boomStake', { height: 2, diameter: 0.14, tessellation: 5 }, scene);
+    st.position.y = 0.4;
+    partsMesh(scene, 'stake', [{ mesh: st, color: wood }], mats, new Vector3(p.x, Math.max(0, g(p.x, p.z)), p.z), 0);
+  }
+  const vine = MeshBuilder.CreateLines('boomVine', { points: pts }, scene);
+  vine.color = new Color3(0.25, 0.3, 0.12);
+  vine.isPickable = false;
+  return new Vector3(L.bay.x, 0, L.bay.z);
 }
 
 /** Rocks break the surface; snags are fallen trees reaching into the river from the bank. */

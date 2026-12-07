@@ -32,7 +32,7 @@ export const GAMES: GameEntry[] = [
     tagline: 'The river is the only road.',
     blurb: 'A relaxing river-and-timber journey in a lush African valley around 1900. Paddle upriver, fell and haul great hardwoods, lash your own raft, then ride the long golden river home.',
     href: './games/riverborn/',
-    status: 'Prototype (M0)',
+    status: 'Prototype (M1)',
     extra: { label: 'Read the design brief', href: 'https://github.com/badsadcode/LastVein/blob/main/games/riverborn/Riverborn.md' },
     paint: 'jungle-river',
   },

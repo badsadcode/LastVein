@@ -255,15 +255,35 @@ Same stack as *The Lost Vein*, in the same repository (see the hub README):
 
 ## 12. Milestones
 
-1. **M0, River prototype.** One river stretch with banks, the flow field, the water shader and a canoe
+1. **M0, River prototype. ✅ Done.** Tom's verdict: "FUN!" (13:58 upriver on the first try). One river stretch with banks, the flow field, the water shader and a canoe
    with buoyancy and paddling. *Question to answer: is paddling against the current fun?*
-2. **M1, The full loop (vertical slice).** Paddle upriver, fell one tree, haul the logs, build a small
+2. **M1, The full loop (vertical slice). ✅ Playable.** Paddle upriver, fell one tree, haul the logs, build a small
    raft and float home. One village and one commission. Placeholder art. *Question: does
    work-then-reward feel good?*
 3. **M2, A living river.** Wildlife, villagers, time of day, weather, camping, fishing, and audio and music.
+   Tom's wishlist after playing M0:
+   - **Irregular river banks and bed:** no more perfectly smooth meanders; undercut banks, gravel shoals, pools.
+   - **Obstacles:** fallen trees across part of the channel, rock gardens, logjams to pick a line through.
+   - **Things to admire:** animals on the shore, fish in the shallows, flocks of colourful parrots
+     (and hippos keeping a polite distance).
 4. **M3, Progression.** Tools, bigger craft, helpers, village building, the trading post and more river.
 5. **M4, Polish and release.** Art pass, portraits and title, accessibility options, performance
    presets and saves. Published in the hub.
+
+### Where this is heading
+
+Tom (after M1 started): this game **has to be released**, maybe with a **mobile version** later. Before
+that it needs polish, a hero with **personality**, and a **small story**.
+
+- **The hero is Kito**, a boy from Bosambe (Tom's character design: orange shirt, red shorts, a mop of
+  dark curls, a big grin). The M1 placeholder paddler wears his colours; Tom's real model comes with
+  the Godot version.
+- **Godot remake:** the release version will be rebuilt in Godot Engine in its own repository. This
+  browser version remains the playable design prototype: tune and prove ideas here, then port them.
+- **Mobile:** design controls so every action has a touch equivalent (tap sides to paddle,
+  hold-and-release for the axe and the lashings already suit touch).
+- **Story:** keep it small and warm, told through commissions and villagers (see section 13): Kito
+  earning the elders' trust, one beam at a time.
 
 ## 13. Out of scope (deliberately)
 
@@ -272,7 +292,7 @@ Narrative comes from commissions, villagers and river lore instead.
 
 ## 14. Open questions for Tom (and Noor)
 
-- **Names:** river, villages, people and the hero's default name. Should the hero be customisable?
+- **Names:** river, villages and people. *The hero's name is settled: Kito.* Should he be customisable?
 - **Elephant helpers:** a late-game delight, or too much?
 - **Steam launch and trading post:** how much of the outside world do we want?
 - **Scale:** one long river with an upriver frontier that keeps opening up, or several separate rivers?

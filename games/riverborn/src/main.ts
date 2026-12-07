@@ -1,4 +1,4 @@
-// Riverborn M0: the title screen appears at once; the engine and the river load on "Begin".
+// Riverborn M1: the title screen appears at once; the engine and the river load on "Begin".
 
 import './ui/style.css';
 import type { AbstractEngine } from '@babylonjs/core';
@@ -28,14 +28,14 @@ function title() {
     h('div', { class: 'title-block' },
       h('h1', null, 'RIVERBORN'),
       h('p', { class: 'tag' }, 'The river is the only road.'),
-      h('p', { class: 'proto' }, 'M0 prototype · the river and the canoe'),
+      h('p', { class: 'proto' }, 'M1 prototype · the full loop: river, forest, raft'),
     ),
     h('div', { class: 'title-buttons' },
       h('button', { onclick: () => begin(seedFrom(seedInput.value)) }, 'Begin'),
       h('div', { class: 'seed' }, 'River #', seedInput),
       h('p', { class: 'brief' },
-        'Paddle from the village up the river to the forest landing, then let the current carry you home. ',
-        'Paddle on alternate sides in an easy rhythm, and read the water: the current is gentlest on the inside of the bends.'),
+        'Elder Nkasa needs roof beams for the meeting house. Paddle Kito upriver to the forest landing, fell great hardwoods, ',
+        'roll the logs down to the water, lash a raft and ride the current home. Read the water: the current is gentlest on the inside of the bends.'),
     ),
     h('a', { class: 'back', href: '../../' }, '← All games'),
     h('div', { class: 'foot' }, 'An original game by Bad Ideas Works · a fictional river in a lush African valley, around 1900'),

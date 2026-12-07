@@ -128,6 +128,114 @@ export class RiverAudio {
     [0, 2, 4, 5].forEach((i, k) => setTimeout(() => { this.nextNote = 0; this.kalimba(i); }, k * 220));
   }
 
+  /** An axe biting wood: a hollow knock, brighter for a clean stroke. */
+  chop(quality: number) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(220 + quality * 120, t);
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.12);
+    const g = this.env(t, 0.35 * (0.5 + quality * 0.5), 0.003, 0.16);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.2);
+    this.burst(0.25 * quality + 0.05, 1800 + quality * 1500, 0.06, 'bandpass', 1.5);
+  }
+
+  /** A tree starting to go: a slow, groaning creak. */
+  creak(dur = 1.6) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(70, t);
+    o.frequency.linearRampToValueAtTime(48, t + dur);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 420;
+    f.Q.value = 4;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 13;
+    const lg = ctx.createGain();
+    lg.gain.value = 18;
+    lfo.connect(lg).connect(o.frequency);
+    const g = this.env(t, 0.22, 0.4, dur);
+    o.connect(f).connect(g).connect(this.master);
+    o.start(t); lfo.start(t);
+    o.stop(t + dur + 0.5); lfo.stop(t + dur + 0.5);
+  }
+
+  /** The crash of a big tree landing: a deep boom and a long rustle of leaves. */
+  crash() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(70, t);
+    o.frequency.exponentialRampToValueAtTime(30, t + 0.8);
+    const g = this.env(t, 0.7, 0.01, 0.9);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 1);
+    this.burst(0.4, 300, 0.8, 'lowpass', 0.5);
+    this.burst(0.18, 3000, 2.2, 'highpass', 0.5);
+    for (let k = 0; k < 4; k++) setTimeout(() => this.bird(), 150 + k * 260);
+  }
+
+  /** A log hitting the water: a deep plunge and spray. */
+  plunge(strength = 1) {
+    this.burst(0.35 * strength, 500, 0.7, 'lowpass', 0.8);
+    this.burst(0.2 * strength, 1400, 0.45, 'bandpass', 0.9);
+  }
+
+  thud(strength = 1) {
+    this.burst(0.3 * strength, 180, 0.25, 'lowpass', 1);
+  }
+
+  /** Rope pulled tight round wood. */
+  lash(quality: number) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'square';
+    o.frequency.setValueAtTime(300, t);
+    o.frequency.exponentialRampToValueAtTime(600 + quality * 400, t + 0.15);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 900;
+    f.Q.value = 3;
+    const g = this.env(t, 0.06, 0.01, 0.18);
+    o.connect(f).connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.25);
+    if (quality >= 1) { this.nextNote = 0; this.kalimba(3); }
+  }
+
+  /** Talking drums from the village: the welcome home. */
+  drums() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const pattern = [0, 0.25, 0.5, 0.62, 0.75, 1.0, 1.25, 1.5, 1.62, 1.75, 2.0, 2.25, 2.5, 2.62, 2.75, 3.0];
+    const t0 = ctx.currentTime + 0.05;
+    pattern.forEach((p, i) => {
+      const t = t0 + p * 0.9;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      const f = i % 3 === 0 ? 95 : i % 3 === 1 ? 140 : 120;
+      o.frequency.setValueAtTime(f * 1.4, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+      const g = this.env(t, i % 4 === 0 ? 0.5 : 0.3, 0.004, 0.3);
+      o.connect(g).connect(this.master);
+      o.start(t);
+      o.stop(t + 0.4);
+    });
+  }
+
   private bird() {
     const ctx = this.ctx!;
     const t = ctx.currentTime;

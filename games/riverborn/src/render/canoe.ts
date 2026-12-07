@@ -8,9 +8,10 @@ import {
 import { CANOE, type CanoeSim } from '../sim/canoe';
 import { waveHeight } from './water';
 
-const SKIN = new Color3(0.32, 0.2, 0.13);
-const CLOTH = new Color3(0.72, 0.42, 0.14);
-const CLOTH2 = new Color3(0.55, 0.16, 0.1);
+// Kito: orange shirt, red shorts (Tom's character design).
+const SKIN = new Color3(0.42, 0.24, 0.14);
+const CLOTH = new Color3(0.95, 0.52, 0.16);
+const CLOTH2 = new Color3(0.78, 0.12, 0.09);
 const WOOD = new Color3(0.45, 0.3, 0.18);
 
 export class CanoeView {
@@ -23,6 +24,8 @@ export class CanoeView {
   private head: Mesh;
   private splash: ParticleSystem;
   private lastPull = false;
+  private crew: TransformNode[] = [];
+  private crewOn = true;
 
   constructor(scene: Scene) {
     this.root = new TransformNode('canoe', scene);
@@ -45,6 +48,7 @@ export class CanoeView {
     const skin = solid('skin', SKIN), cloth = solid('cloth', CLOTH), cloth2 = solid('cloth2', CLOTH2), wood = solid('paddleWood', WOOD.scale(1.15));
     // The paddler kneels a little behind the middle, facing the bow (+z).
     const body = new TransformNode('paddler', scene);
+    this.crew.push(body);
     body.parent = this.hull;
     body.position.set(0, 0.02, -0.55);
     const hips = MeshBuilder.CreateSphere('hips', { diameterX: 0.42, diameterY: 0.3, diameterZ: 0.36, segments: 8 }, scene);
@@ -82,10 +86,25 @@ export class CanoeView {
     this.paddle = Mesh.MergeMeshes([shaft, blade, grip], true)!;
     this.paddle.material = wood;
     this.paddle.parent = this.hull;
+    this.crew.push(this.paddle, this.armL, this.armR);
     this.paddle.rotationQuaternion = new Quaternion();
     for (const m of [hullMesh, hips, thighs, this.torso, this.head, hair, this.armL, this.armR, this.paddle]) m.isPickable = false;
 
     this.splash = makeSplash(scene);
+  }
+
+  /** Show or hide the paddler (ashore, or riding on the raft) and his paddle. */
+  showPaddler(on: boolean) {
+    if (on === this.crewOn) return;
+    this.crewOn = on;
+    for (const n of this.crew) n.setEnabled(on);
+  }
+
+  /** Put the empty canoe somewhere (drawn up on a bank, or carried on the raft), with a tilt. */
+  park(x: number, y: number, z: number, yaw: number, roll = 0) {
+    this.root.position.set(x, y, z);
+    this.root.rotation.y = yaw;
+    this.hull.rotation.set(0, 0, roll);
   }
 
   /** Place and animate everything for this frame. */
@@ -162,7 +181,7 @@ export class CanoeView {
 }
 
 /** A rotation turning +y onto `dir`. */
-function quatFromUp(dir: Vector3): Quaternion {
+export function quatFromUp(dir: Vector3): Quaternion {
   const from = Vector3.Up();
   const d = Vector3.Dot(from, dir);
   if (d > 0.9999) return Quaternion.Identity();
@@ -172,7 +191,7 @@ function quatFromUp(dir: Vector3): Quaternion {
 }
 
 /** Stretch a unit capsule between two points. */
-function limb(m: Mesh, a: Vector3, b: Vector3) {
+export function limb(m: Mesh, a: Vector3, b: Vector3) {
   const d = b.subtract(a);
   const len = Math.max(0.05, d.length());
   m.position.copyFrom(a.add(b).scale(0.5));
