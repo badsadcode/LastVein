@@ -5,8 +5,8 @@ them, the menu uses its built-in sunset with mesa silhouettes and the text title
 
 | File | Required format | Replaces |
 |---|---|---|
-| `public/assets/title/background.webp` (or `.png` / `.jpg`) | opaque image | the built-in sunset and mesas |
-| `public/assets/title/logo.webp` (or `.png`) | **transparent** image | the text title "THE LOST VEIN" |
+| `public/games/lost-vein/assets/title/background.webp` (or `.png` / `.jpg`) | opaque image | the built-in sunset and mesas |
+| `public/games/lost-vein/assets/title/logo.webp` (or `.png`) | **transparent** image | the text title "THE LOST VEIN" |
 
 The tagline ("Somewhere beneath the Arizona dust, a fortune awaits."), the buttons, the seed box
 and the footer are always drawn by the game, so leave them out of the artwork.

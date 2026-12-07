@@ -8,7 +8,7 @@ one at a time, in any order, and none of them is required.
 
 | | |
 |---|---|
-| **Folder** | `public/assets/portraits/` |
+| **Folder** | `public/games/lost-vein/assets/portraits/` |
 | **File name** | the character's ID from the table below, in lowercase: `ned.webp`, `bandit_leader.webp` |
 | **Format** | WebP preferred (quality 80–85). PNG and JPEG also work. If several exist, the game uses the first it finds in this order: `.webp`, `.png`, `.jpg`. |
 | **Aspect ratio** | **4:5 portrait** (width:height) |
@@ -21,7 +21,7 @@ The game displays portraits at 120 × 150 (dialogue) or 96 × 120 (encounters, n
 using `object-fit: cover`. An image that is not quite 4:5 is cropped to fill the frame rather
 than stretched.
 
-To publish them, add the files to `public/assets/portraits/` and push to `main`. The site rebuilds
+To publish them, add the files to `public/games/lost-vein/assets/portraits/` and push to `main`. The site rebuilds
 by itself.
 
 ## Art direction (all portraits)

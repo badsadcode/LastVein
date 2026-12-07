@@ -48,6 +48,7 @@ function showMenu() {
       h('button', { onclick: menuSettings }, 'Settings'),
       h('div', { class: 'menu-seed' }, 'Seed', seedInput),
     ),
+    h('a', { class: 'menu-back', href: '../../' }, '← All games'),
     h('div', { class: 'menu-foot' }, 'An original frontier prospecting adventure · Bad Ideas Works · 1896, Tinaja District, Arizona Territory (fictional)'),
   );
   root.appendChild(menu);

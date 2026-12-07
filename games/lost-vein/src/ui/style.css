@@ -196,3 +196,5 @@ table.ledger tr:hover td { background: rgba(255, 255, 255, 0.25); }
 .menu-screen > .mesas, .menu-screen > .menu-foot { position: absolute; }
 .menu-logo { display: block; width: min(80vw, 640px); height: auto; margin: 0 auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
 .menu-screen.has-art .menu-foot { text-shadow: 0 1px 3px #000; }
+.menu-screen > .menu-back { position: absolute; top: 1em; left: 1.2em; color: var(--parch); text-decoration: none; font-size: 0.95rem; opacity: 0.8; text-shadow: 0 1px 3px #000; }
+.menu-screen > .menu-back:hover { opacity: 1; color: var(--brass-2); }

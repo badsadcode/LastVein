@@ -1,6 +1,6 @@
-# glbgen: regenerate public/assets/models
+# glbgen: regenerate public/games/lost-vein/assets/models
 
-Builds the animal and townsfolk GLBs in `public/assets/models/` from two procedural generators,
+Builds the animal and townsfolk GLBs in `public/games/lost-vein/assets/models/` from two procedural generators,
 run headless in Node (no browser needed), then optimises them with glTF-Transform and writes
 `MANIFEST.md` (triangles, sizes, exact clip names).
 
@@ -30,7 +30,7 @@ cp $LV/tools/glbgen/gen-characters.ts BadCharacters/
 cp $LV/tools/glbgen/build.mjs .
 npm init -y >/dev/null && npm install @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
 
-node build.mjs --zoo BadZoo --chars BadCharacters --out $LV/public/assets/models
+node build.mjs --zoo BadZoo --chars BadCharacters --out $LV/public/games/lost-vein/assets/models
 ```
 
 Takes about a minute. Raw (unoptimised) GLBs and the recipes land in `out/raw/`
@@ -48,8 +48,8 @@ whatever `*.report.json` is in `out/raw`, so run the full generators before a fi
 ```bash
 cd $W && mkdir viewer && cp $LV/tools/glbgen/verify/* viewer/
 NODE_PATH=$LV/node_modules BadCharacters/node_modules/.bin/esbuild viewer/entry.js --bundle --format=iife --outfile=viewer/bundle.js
-node viewer/shoot.cjs $LV/public/assets/models out/shots             # Idle of every file
-node viewer/shoot.cjs $LV/public/assets/models out/shots bandit.glb:RifleAim:0.5
+node viewer/shoot.cjs $LV/public/games/lost-vein/assets/models out/shots             # Idle of every file
+node viewer/shoot.cjs $LV/public/games/lost-vein/assets/models out/shots bandit.glb:RifleAim:0.5
 ```
 
 (needs `playwright` resolvable from `viewer/`; writes PNGs and `babylon.json` with the clip names Babylon sees.)
