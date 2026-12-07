@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Rng } from '../src/core/rng';
+import { Rng } from '../../../shared/rng';
 import { CANDIDATE_IDS, LOCATIONS, LOCATION_BY_ID } from '../src/content/locations';
 import { ITEMS, STORE_STOCK } from '../src/content/items';
 import { NPCS } from '../src/content/npcs';

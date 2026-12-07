@@ -13,5 +13,5 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["launcher", "games/*/src", "games/*/tests", "vite.config.ts"]
+  "include": ["launcher", "shared", "games/*/src", "games/*/tests", "vite.config.ts"]
 }

@@ -2,7 +2,7 @@
 // turn it into results using the seeded deposits, and record depletion in the state.
 
 import { clamp } from '../core/events';
-import { Rng, subRng } from '../core/rng';
+import { Rng, subRng } from '../../../../shared/rng';
 import { ITEMS } from '../content/items';
 import { LOCATION_BY_ID } from '../content/locations';
 import { addItem, count, has, note, removeItem, type GameState, type Reading } from './state';

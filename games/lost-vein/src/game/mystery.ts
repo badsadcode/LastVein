@@ -6,7 +6,7 @@
 // so that the full clue set identifies it uniquely (and no two clues alone do), then
 // distributes the clues across a chain of sources the player can actually reach.
 
-import { subRng } from '../core/rng';
+import { subRng } from '../../../../shared/rng';
 import { CANDIDATE_IDS, CLUE_LANDMARKS, LOCATION_BY_ID, RIVERS } from '../content/locations';
 
 export type Rock = 'red' | 'black' | 'white';

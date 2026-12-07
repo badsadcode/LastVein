@@ -1,7 +1,7 @@
 // Travel encounters. Most can be avoided or resolved peacefully; a rifle helps but is never required.
 
 import { clamp } from '../core/events';
-import type { Rng } from '../core/rng';
+import type { Rng } from '../../../../shared/rng';
 import { LOCATION_BY_ID, LOCATIONS } from '../content/locations';
 import { addItem, count, discover, has, isDaylight, note, removeItem, type GameState } from './state';
 import { passTime, type Leg } from './sim';

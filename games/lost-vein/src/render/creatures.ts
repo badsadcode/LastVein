@@ -1,7 +1,7 @@
 // Wildlife and companions: wandering game animals, rattlesnakes, the mule, cave bats.
 
 import { Mesh, MeshBuilder, TransformNode, Vector3, type Scene } from '@babylonjs/core';
-import { Rng } from '../core/rng';
+import { Rng } from '../../../../shared/rng';
 import { sound } from '../audio/sound';
 import type { Actor } from './assets';
 import type { Materials } from './materials';

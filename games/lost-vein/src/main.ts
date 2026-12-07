@@ -11,7 +11,7 @@ document.documentElement.style.setProperty('--scale', String(settings.textScale)
 
 // Start fetching the heavy modules right away so "New Adventure" feels instant.
 const appModule = import('./app');
-const engineModule = import('./render/engine');
+const engineModule = import('../../../shared/engine');
 
 let game: { dispose(): void } | null = null;
 
@@ -108,7 +108,7 @@ async function begin(state: GameState) {
   try {
     const [{ Game }, { createEngine }] = await Promise.all([appModule, engineModule]);
     const canvas = document.getElementById('game') as HTMLCanvasElement;
-    const info = await createEngine(canvas, settings.renderer);
+    const info = await createEngine(canvas, settings.renderer, 'LostVein');
     console.info(`[LostVein] renderer: ${info.backend}`);
     const g = new Game(info, settings, () => { game = null; showMenu(); });
     game = g;

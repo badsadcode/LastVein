@@ -6,7 +6,7 @@ import {
   Mesh, MeshBuilder, PointLight, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3, VertexBuffer, type AbstractEngine,
   type AbstractMesh,
 } from '@babylonjs/core';
-import { makeNoise2D, fbm } from '../core/rng';
+import { makeNoise2D, fbm } from '../../../../shared/rng';
 import { ModelLibrary } from './assets';
 import { Materials } from './materials';
 

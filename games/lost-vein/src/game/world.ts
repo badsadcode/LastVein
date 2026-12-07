@@ -2,7 +2,7 @@
 // Nothing here is saved: it is regenerated from the seed. Only *changes* (depletion,
 // readings, collected items) live in GameState, keyed by the stable ids produced here.
 
-import { subRng, Rng } from '../core/rng';
+import { subRng, Rng } from '../../../../shared/rng';
 import { LOCATION_BY_ID, LOCATIONS, type LocationDef } from '../content/locations';
 import type { GameState, Reading } from './state';
 

@@ -1,6 +1,6 @@
 // The regional travel map, drawn on a canvas in an old survey style.
 
-import { fbm, makeNoise2D } from '../core/rng';
+import { fbm, makeNoise2D } from '../../../../shared/rng';
 import { LOCATIONS, LOCATION_BY_ID, RIVERS, ROUTES, type LocationDef } from '../content/locations';
 import type { GameState } from '../game/state';
 import type { Mystery } from '../game/mystery';

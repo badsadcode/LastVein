@@ -3,7 +3,7 @@
 import {
   Color4, Matrix, Mesh, MeshBuilder, Quaternion, Vector3, VertexBuffer, VertexData, TransformNode, type Scene,
 } from '@babylonjs/core';
-import { Rng } from '../core/rng';
+import { Rng } from '../../../../shared/rng';
 import type { Materials } from './materials';
 
 export function merge(meshes: Mesh[], name: string, parent: TransformNode | null): Mesh {

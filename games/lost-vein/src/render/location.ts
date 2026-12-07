@@ -3,7 +3,7 @@
 // same gravel bar is always in the same place.
 
 import { Mesh, MeshBuilder, TransformNode, Vector3, VertexData } from '@babylonjs/core';
-import { fbm, makeNoise2D, Rng, subRng } from '../core/rng';
+import { fbm, makeNoise2D, Rng, subRng } from '../../../../shared/rng';
 import { LOCATION_BY_ID, type LocationDef } from '../content/locations';
 import type { GameState } from '../game/state';
 import type { Mystery, Plant, Rock } from '../game/mystery';

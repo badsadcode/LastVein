@@ -1,7 +1,7 @@
 // Shared PBR material library with procedurally generated detail textures (no image files).
 
 import { Color3, PBRMaterial, RawTexture, Texture, type Scene, DynamicTexture } from '@babylonjs/core';
-import { makeNoise2D, fbm } from '../core/rng';
+import { makeNoise2D, fbm } from '../../../../shared/rng';
 
 
 export class Materials {

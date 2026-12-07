@@ -1,7 +1,7 @@
 // Menus and panels: map, pack, notebook, town services, dialogue, encounters, settings, summary.
 
 import { sound } from '../audio/sound';
-import { subRng } from '../core/rng';
+import { subRng } from '../../../../shared/rng';
 import { ITEMS, STORE_STOCK } from '../content/items';
 import { CANDIDATE_IDS, LOCATION_BY_ID, LOCATIONS } from '../content/locations';
 import { NPCS, notices, type NpcDef } from '../content/npcs';

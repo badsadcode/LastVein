@@ -1,7 +1,7 @@
 // Time, needs, travel, camping and rescue. Pure logic on GameState.
 
 import { clamp } from '../core/events';
-import { Rng, subRng } from '../core/rng';
+import { Rng, subRng } from '../../../../shared/rng';
 import { LOCATION_BY_ID, LOCATIONS, neighbours, ROUTE_SPEED, routeLength, type RouteDef } from '../content/locations';
 import {
   addItem, count, discover, has, isDaylight, note, packCapacity, packWeight, removeItem, waterCapacity,

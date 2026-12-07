@@ -1,7 +1,7 @@
 // Original NPCs of Copper Hollow and the back country, with their talk topics.
 // Topics are small functions of the game state; services are handled by the UI.
 
-import { subRng } from '../core/rng';
+import { subRng } from '../../../../shared/rng';
 import { LOCATION_BY_ID } from './locations';
 import type { GameState } from '../game/state';
 import { discover, has, note, count } from '../game/state';

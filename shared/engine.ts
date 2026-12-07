@@ -1,4 +1,6 @@
-// Engine creation: WebGPU where supported, WebGL2 fallback, never a hard failure.
+// Engine creation shared by all games: WebGPU where supported, WebGL2 fallback, never a hard failure.
+// Only Babylon's built-in materials and shaders written in both WGSL and GLSL are used, so WebGPU
+// never needs to download its GLSL converters from a CDN.
 
 import { Engine, WebGPUEngine, type AbstractEngine } from '@babylonjs/core';
 
@@ -7,7 +9,7 @@ export interface EngineInfo {
   backend: 'WebGPU' | 'WebGL2' | 'WebGL1';
 }
 
-export async function createEngine(canvas: HTMLCanvasElement, prefer: 'auto' | 'webgl'): Promise<EngineInfo> {
+export async function createEngine(canvas: HTMLCanvasElement, prefer: 'auto' | 'webgl', tag = 'game'): Promise<EngineInfo> {
   if (prefer === 'auto' && 'gpu' in navigator) {
     try {
       const ok = await Promise.race([
@@ -23,7 +25,7 @@ export async function createEngine(canvas: HTMLCanvasElement, prefer: 'auto' | '
         return { engine, backend: 'WebGPU' };
       }
     } catch (e) {
-      console.warn('[LostVein] WebGPU unavailable, falling back to WebGL:', e);
+      console.warn(`[${tag}] WebGPU unavailable, falling back to WebGL:`, e);
     }
   }
   const engine = new Engine(canvas, true, { stencil: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }, false);

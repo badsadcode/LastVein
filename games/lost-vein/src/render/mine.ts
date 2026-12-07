@@ -1,7 +1,7 @@
 // Builds a mine interior from a MineLayout: rock walls, timbering, seams, hazards.
 
 import { Mesh, MeshBuilder, TransformNode, Vector3 } from '@babylonjs/core';
-import { Rng } from '../core/rng';
+import { Rng } from '../../../../shared/rng';
 import type { GameState } from '../game/state';
 import type { MineLayout, Seam } from '../game/world';
 import type { Stage } from './stage';

@@ -3,7 +3,7 @@
 
 import { MeshBuilder, Vector3 } from '@babylonjs/core';
 import { sound } from './audio/sound';
-import { subRng } from './core/rng';
+import { subRng } from '../../../shared/rng';
 import { ITEMS } from './content/items';
 import { LOCATION_BY_ID } from './content/locations';
 import { NPCS } from './content/npcs';
@@ -20,7 +20,7 @@ import { addItem, count, has, isDaylight, newGame, note, type GameState } from '
 import { mineLayout, readingFor, remaining, type Outcrop, type PlacerBar, type Seam } from './game/world';
 import { Actor } from './render/assets';
 import { Animal, Bats, MuleFollower, Snake } from './render/creatures';
-import type { EngineInfo } from './render/engine';
+import type { EngineInfo } from '../../../shared/engine';
 import { buildLocation, type LocationView, type Poi } from './render/location';
 import { buildMine, CELL, type MineView } from './render/mine';
 import { PlayerController, type MoveEnv } from './render/player';
