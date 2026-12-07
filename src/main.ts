@@ -4,7 +4,7 @@ import './ui/style.css';
 import { sound } from './audio/sound';
 import { hasLocalSave, importSaveFile, loadLocal, loadSettings, saveSettings, type Settings } from './game/save';
 import { newGame, type GameState } from './game/state';
-import { h, messageBox, openModal, uiRoot } from './ui/dom';
+import { findArt, h, messageBox, openModal, uiRoot } from './ui/dom';
 
 const settings: Settings = loadSettings();
 document.documentElement.style.setProperty('--scale', String(settings.textScale));
@@ -51,6 +51,23 @@ function showMenu() {
     h('div', { class: 'menu-foot' }, 'An original frontier prospecting adventure · Bad Ideas Works · 1896, Tinaja District, Arizona Territory (fictional)'),
   );
   root.appendChild(menu);
+  applyTitleArt(menu);
+}
+
+/** Use optional title art (assets/title/background, assets/title/logo) when the files exist. */
+function applyTitleArt(menu: HTMLElement) {
+  void findArt('title/background').then((url) => {
+    if (!url) return;
+    menu.style.backgroundImage = `url("${url}")`;
+    menu.classList.add('has-art');
+  });
+  // The logo needs transparency, so JPEG is not accepted.
+  void findArt('title/logo', ['webp', 'png']).then((url) => {
+    if (!url) return;
+    const h1 = menu.querySelector('.menu-title h1');
+    if (!h1) return;
+    h1.replaceChildren(h('img', { class: 'menu-logo', src: url, alt: 'The Lost Vein', draggable: false }));
+  });
 }
 
 function seedValue(v: string): number {

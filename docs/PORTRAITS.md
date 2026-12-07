@@ -42,7 +42,7 @@ town. Keep those details so players recognise who they're talking to.
 
 ## The characters
 
-### Dialogue characters (always visible: placeholder until replaced)
+### Dialogue characters (always shown: a placeholder until an image is added)
 
 These appear beside the conversation whenever you talk to someone.
 

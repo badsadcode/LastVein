@@ -196,17 +196,21 @@ function paintIcon(g: CanvasRenderingContext2D, name: string) {
 
 // ---------- Portraits ----------
 
-/** Portrait image formats tried in order, from assets/portraits/<id>.<ext>. */
-const PORTRAIT_EXTS = ['webp', 'png', 'jpg'];
-/** Resolved portrait URL per character id (null = no file), so each id is probed once per session. */
-const portraitCache = new Map<string, Promise<string | null>>();
+/** Optional art formats tried in order. */
+const ART_EXTS = ['webp', 'png', 'jpg'];
+/** Resolved URL per asset path (null = no file), so each optional image is probed once per session. */
+const artCache = new Map<string, Promise<string | null>>();
 
-function findPortrait(id: string): Promise<string | null> {
-  let p = portraitCache.get(id);
+/**
+ * Find an optional image under assets/, given its path without extension (e.g. 'portraits/ned').
+ * Resolves to its URL, or null if no file exists in any supported format.
+ */
+export function findArt(path: string, exts = ART_EXTS): Promise<string | null> {
+  let p = artCache.get(path);
   if (!p) {
     p = (async () => {
-      for (const ext of PORTRAIT_EXTS) {
-        const url = `${import.meta.env.BASE_URL}assets/portraits/${id}.${ext}`;
+      for (const ext of exts) {
+        const url = `${import.meta.env.BASE_URL}assets/${path}.${ext}`;
         const ok = await new Promise<boolean>((res) => {
           const img = new Image();
           img.onload = () => res(true);
@@ -217,7 +221,7 @@ function findPortrait(id: string): Promise<string | null> {
       }
       return null;
     })();
-    portraitCache.set(id, p);
+    artCache.set(path, p);
   }
   return p;
 }
@@ -230,7 +234,7 @@ export function portrait(id: string, fallback: HTMLElement | null, cls = 'portra
   const box = h('div', { class: cls });
   if (fallback) box.appendChild(fallback);
   else box.style.display = 'none';
-  void findPortrait(id).then((url) => {
+  void findArt(`portraits/${id}`).then((url) => {
     if (!url) return;
     box.innerHTML = '';
     box.appendChild(h('img', { src: url, alt: '', draggable: false }));
