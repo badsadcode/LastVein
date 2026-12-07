@@ -9,8 +9,15 @@ import {
 import { Rng } from '../../../../shared/rng';
 import { LogBody, restHeight, type LogEnv, type Skid } from '../sim/logs';
 import type { RaftSim } from '../sim/raft';
+import type { Valley } from '../sim/valley';
 import { SPECIES, type Felling, type SpeciesId, type StandTree } from '../sim/timber';
+import type { Vegetation } from './vegetation';
 import { waveHeight } from './water';
+
+/** The vegetation model that stands in for each timber species. */
+const STAND_MODELS: Record<SpeciesId, string> = {
+  mahogany: 'African_Mahogany_C', iroko: 'Kapok_C', obeche: 'Kapok_C', ebony: 'Kapok_B',
+};
 
 const c3 = (a: [number, number, number]) => new Color3(a[0], a[1], a[2]);
 
@@ -31,6 +38,14 @@ function paint(m: Mesh, c: Color3, shadeFrom = 0, shadeTo = 0) {
   m.setVerticesData(VertexBuffer.ColorKind, col);
 }
 
+/** The trees of the forest landing's stand, built with the world so they can be seen from the river. */
+export function buildStand(scene: Scene, valley: Valley, veg: Vegetation | null): StandTreeView[] {
+  const L = valley.landing;
+  const mat = vmat(scene, 'standMat');
+  const toRiver = Math.atan2(-L.inland.x, -L.inland.z);
+  return L.trees.map((tree) => new StandTreeView(scene, tree, valley.groundAt(tree.x, tree.z), toRiver, mat, veg));
+}
+
 // ---------------------------------------------------------------- standing trees
 
 export class StandTreeView {
@@ -42,7 +57,7 @@ export class StandTreeView {
   private back: Mesh;
   private axis = new Vector3(1, 0, 0);
 
-  constructor(scene: Scene, readonly tree: StandTree, groundY: number, toRiverYaw: number, mat: StandardMaterial) {
+  constructor(scene: Scene, readonly tree: StandTree, groundY: number, toRiverYaw: number, mat: StandardMaterial, veg: Vegetation | null = null) {
     const sp = SPECIES[tree.species];
     const rng = new Rng(tree.id * 977 + 13);
     this.pivot = new TransformNode(`stand${tree.id}`, scene);
@@ -102,6 +117,20 @@ export class StandTreeView {
     this.crown = Mesh.MergeMeshes(crownParts, true, true)!;
     this.crown.material = mat;
     this.crown.parent = this.pivot;
+    if (veg) {
+      // A modelled crown, cropped just below its lowest branches and set on top of our bole (which
+      // keeps the blaze and the cut marks); the simple crown stays as the parent node only.
+      const name = STAND_MODELS[tree.species];
+      const full = veg.get(name);
+      const cut = full.leafMin * 0.8;
+      const model = veg.crown(name, cut);
+      const s = Math.max(1.4, Math.min(2.6, (1.3 * (tree.height - tree.bole)) / (full.height - cut)));
+      const node = veg.instance(model.name, this.crown);
+      node.scaling.setAll(s);
+      node.position.y = tree.bole - cut * s + 0.3;
+      node.rotation.y = rng.range(0, Math.PI * 2);
+      this.crown.isVisible = false;
+    }
 
     const cut = vmat(scene, 'cut');
     cut.diffuseColor = c3(sp.wood).scale(0.8);

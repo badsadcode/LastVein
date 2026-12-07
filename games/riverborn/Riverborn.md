@@ -264,7 +264,10 @@ Same stack as *The Lost Vein*, in the same repository (see the hub README):
    Tom's wishlist after playing M0:
    - **Irregular river banks and bed:** no more perfectly smooth meanders; undercut banks, gravel shoals, pools.
    - **Obstacles:** fallen trees across part of the channel, rock gardens, logjams to pick a line through.
-   - **Things to admire:** animals on the shore, fish in the shallows, flocks of colourful parrots
+   - **Vegetation:** ✅ first pass done with Tom's rainforest model pack (banks, vines over the water, the
+    landing's great trees). Wishes for the final pack: 25–35 m emergent hardwoods with long clear trunks,
+    a very light far version (or billboard) of each tree, and iroko, obeche and ebony.
+  - **Things to admire:** animals on the shore, fish in the shallows, flocks of colourful parrots
      (and hippos keeping a polite distance).
 4. **M3, Progression.** Tools, bigger craft, helpers, village building, the trading post and more river.
 5. **M4, Polish and release.** Art pass, portraits and title, accessibility options, performance

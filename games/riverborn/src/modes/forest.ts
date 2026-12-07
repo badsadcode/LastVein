@@ -4,7 +4,7 @@
 
 import { Color3, Mesh, MeshBuilder, StandardMaterial, Vector3 } from '@babylonjs/core';
 import { HeroView, type Tool } from '../render/hero';
-import { Bursts, LashMarkers, LogViews, SkidViews, StandTreeView } from '../render/timber';
+import { Bursts, LashMarkers, LogViews, SkidViews, StandTreeView, buildStand } from '../render/timber';
 import { LEVER_IMPULSE, LogBody, stepLogs, type Skid } from '../sim/logs';
 import { lashSpots, raftGroups, raftStats, type LashSpot } from '../sim/raft';
 import { FallAnim, Felling, SPECIES, SWING_PERIOD, swingQuality, type StandTree } from '../sim/timber';
@@ -69,12 +69,8 @@ export class ForestMode implements Mode {
     // Draw the canoe up on the bank, empty.
     ctx.canoeView.showPaddler(false);
     ctx.canoeView.park(L.canoe.x, valley.groundAt(L.canoe.x, L.canoe.z) - 0.05, L.canoe.z, L.canoe.yaw, 0.08);
-    const mat = new StandardMaterial('standMat', scene);
-    mat.specularColor = Color3.Black();
-    this.slots = L.trees.map((tree) => {
-      const toRiver = Math.atan2(-L.inland.x, -L.inland.z);
-      return { tree, view: new StandTreeView(scene, tree, valley.groundAt(tree.x, tree.z), toRiver, mat), felling: new Felling(tree), fall: null, state: 'standing', log: null };
-    });
+    const views = ctx.world.stand ?? buildStand(scene, valley, ctx.world.veg);
+    this.slots = L.trees.map((tree, i) => ({ tree, view: views[i], felling: new Felling(tree), fall: null, state: 'standing', log: null }));
     this.logViews = new LogViews(scene);
     this.skidViews = new SkidViews(scene);
     this.bursts = new Bursts(scene);

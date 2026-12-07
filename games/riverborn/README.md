@@ -54,6 +54,11 @@ assist* option that makes every stroke and lashing count as at least good).
   Tested in `tests/timber.test.ts`.
 - `src/modes/` — each act of the trip (canoe, forest, raft) is a Mode; `src/game.ts` owns the scene,
   the clock, input, camera, HUD, map, journal and pause.
+- `src/render/vegetation.ts` — Tom's rainforest model pack (kapok, mahogany, fig, raffia palm, shrubs,
+  arrowleaf, lianas, vine curtains): the front rows of the banks, vines hanging over the water, and the
+  crowns of the landing's great trees. The pack is squeezed into one 3.6 MB file,
+  `public/games/riverborn/assets/vegetation.glb`, by `tools/pack-vegetation.mjs` (one shared atlas
+  texture, quantized meshes, full-detail trees only for the landing).
 - `src/audio.ts` — all sound is synthesized (no files).
 
 Ideas borrowed from Tom's Godot river project: flow-mapped two-phase ripples, one wave function shared

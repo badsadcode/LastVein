@@ -2,6 +2,8 @@
 // (real trees along the banks, a canopy surface standing in for the forest behind them),
 // distant mountains, and the two landmarks (the village and the forest landing).
 
+import type { StandTreeView } from './timber';
+import type { BankClearing, Vegetation } from './vegetation';
 import {
   Color3, Color4, DirectionalLight, HemisphericLight, Matrix, Mesh, MeshBuilder, Quaternion, Scene,
   StandardMaterial, Vector3, VertexBuffer, VertexData,
@@ -35,6 +37,12 @@ export interface WorldView {
   groundAt(x: number, z: number): number;
   village: Vector3;
   forest: Vector3;
+  /** Bank stretches kept clear of trees (the village). */
+  clearings: BankClearing[];
+  /** The rainforest model pack, once loaded (null until then, or if it could not load). */
+  veg: Vegetation | null;
+  /** The landing's stand of trees (built once the models are loaded). */
+  stand: StandTreeView[] | null;
 }
 
 export function buildWorld(scene: Scene, course: RiverCourse, valley: Valley, quality: Quality): WorldView {
@@ -66,7 +74,7 @@ export function buildWorld(scene: Scene, course: RiverCourse, valley: Valley, qu
   const village = buildVillage(scene, course, groundAt, mats);
   const forest = buildForestLanding(scene, course, valley, mats);
   buildObstacles(scene, course, mats);
-  return { groundAt, village, forest };
+  return { groundAt, village, forest, clearings: clear, veg: null, stand: null };
 }
 
 /** Vertex-coloured, matte materials (cheap on old GPUs). */
@@ -390,7 +398,7 @@ function plant(mesh: Mesh, mats: Mats, list: Matrix[]) {
 }
 
 /** Places along the bank kept clear of trees (the village and the forest landing). */
-function landmarkClearings(course: RiverCourse): { s: number; side: number; reach: number; len: number }[] {
+function landmarkClearings(course: RiverCourse): BankClearing[] {
   return course.landmarks.filter((l) => l.id === 'village').map((l) => ({ s: l.s, side: l.side, reach: 40, len: 45 }));
 }
 
@@ -423,13 +431,14 @@ function buildJungle(scene: Scene, course: RiverCourse, valley: Valley, quality:
         if (y < 0.15) continue; // sandbars and shallows stay open
         if (inClearing(s, side, o) || valley.inClearing(p.x, p.z, 2)) continue;
         const r = rng.next();
+        // The front rows by the water belong to the modelled plants (render/vegetation.ts): keep
+        // only reeds and a few bushes there, and thin the trees just behind them.
         if (o < 3.5) {
           if (r < 0.3) place(p.x, p.z, rng.range(0.8, 1.3), lists.reeds, 0.1);
-          else if (r < 0.7) place(p.x, p.z, rng.range(1.0, 1.8), lists.bushes[rng.int(0, 1)]);
-          else if (r < 0.85) place(p.x, p.z, rng.range(0.8, 1.1), lists.palms[rng.int(0, 1)]);
-          else place(p.x, p.z, rng.range(0.8, 1.2), lists.unders[rng.int(0, 1)]);
+          else if (r < 0.5) place(p.x, p.z, rng.range(1.0, 1.8), lists.bushes[rng.int(0, 1)]);
           continue;
         }
+        if (o < 12 && rng.chance(0.5)) continue;
         if (r < 0.05) place(p.x, p.z, rng.range(0.85, 1.15), lists.tall);
         else if (r < 0.14) place(p.x, p.z, rng.range(0.8, 1.15), lists.palms[rng.int(0, 1)]);
         else if (r < 0.42) place(p.x, p.z, rng.range(0.8, 1.3), lists.unders[rng.int(0, 1)]);

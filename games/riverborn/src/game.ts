@@ -12,6 +12,8 @@ import { ForestMode } from './modes/forest';
 import { RaftMode } from './modes/raft';
 import type { CameraRig, GameCtx, Journey, Mode } from './modes/types';
 import { CanoeView } from './render/canoe';
+import { BankPlanting, loadVegetation } from './render/vegetation';
+import { buildStand } from './render/timber';
 import { Water } from './render/water';
 import { LOOK, buildWorld, type WorldView } from './render/world';
 import { RiverCourse } from './river/course';
@@ -65,6 +67,9 @@ export class Game {
   private bankPolys: { left: { x: number; z: number }[]; right: { x: number; z: number }[] } | null = null;
   private cleanup: (() => void)[] = [];
   private unlocking = false;
+  private banks: BankPlanting | null = null;
+  /** Resolves when the world is complete and the loop is running. */
+  readonly ready: Promise<void>;
 
   constructor(
     private engine: AbstractEngine,
@@ -113,6 +118,8 @@ export class Game {
     engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, settings.quality === 'high' ? 1.5 : 1));
 
     this.buildHud();
+    const loading = h('div', { class: 'loading' }, 'The forest is growing…');
+    uiRoot().appendChild(loading);
     const self = this;
     this.ctx = {
       scene, course: c, valley: v, world: this.world, water: this.water, canoeView: this.canoeView,
@@ -130,8 +137,25 @@ export class Game {
     this.modeChanged();
     this.bindInput();
     this.placeCamera(1);
-    engine.runRenderLoop(() => this.frame());
-    this.hint(`${MEETING_HOUSE.from}: "${MEETING_HOUSE.text}"`, 12);
+    // The rainforest models load alongside; the river starts drawing once they are planted (or
+    // failed to load: the procedural jungle alone still makes a forest).
+    this.ready = loadVegetation(scene)
+      .then((veg) => {
+        if (this.disposed) return;
+        this.world.veg = veg;
+        this.world.stand = buildStand(scene, v, veg);
+        this.banks = new BankPlanting(veg, c, v, settings.quality, this.world.clearings);
+      })
+      .catch((e) => {
+        console.warn('[Riverborn] vegetation models did not load', e);
+        this.world.stand = buildStand(scene, v, null);
+      })
+      .finally(() => {
+        loading.remove();
+        if (this.disposed) return;
+        engine.runRenderLoop(() => this.frame());
+        this.hint(`${MEETING_HOUSE.from}: "${MEETING_HOUSE.text}"`, 12);
+      });
   }
 
   // ------------------------------------------------------------------ loop
@@ -157,6 +181,7 @@ export class Game {
     this.audio.update(dt, this.mode.name === 'canoe' ? this.canoe.speed : this.mode.name === 'raft' ? 1 : 0.3);
     this.placeCamera(dt);
     this.water.update(this.paused ? 0 : dt, this.camPos, LOOK);
+    this.banks?.update(this.camPos);
     this.updateHud(dt);
     this.scene.render();
   }

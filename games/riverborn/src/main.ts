@@ -20,6 +20,9 @@ const AUTO_BEGIN = 'riverborn.autoBegin';
 let engine: { engine: AbstractEngine; backend: string } | null = null;
 let game: import('./game').Game | null = null;
 
+// Start fetching the rainforest models while the title is up (the game's loader then hits the cache).
+void fetch('./assets/vegetation.glb').catch(() => undefined);
+
 function title() {
   const root = uiRoot();
   root.innerHTML = '';
@@ -76,6 +79,7 @@ async function begin(seed: number) {
       },
       settingsChanged: (s) => saveSettings(s),
     });
+    await game.ready;
     (window as unknown as { __rb: unknown }).__rb = game;
     canvas.focus();
   } catch (e) {
