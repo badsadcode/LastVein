@@ -89,5 +89,5 @@ content is rebuilt from the seed.
 
 ## Credits
 
-Design: Tom, Bad Ideas Works. Engineering: Sage. Character portraits: Bad Ideas Works. All writing, models, textures and audio are
+Design: Tom, Bad Ideas Works. Engineering: Sage. Character portraits and title art: Bad Ideas Works. All writing, models, textures and audio are
 original or procedurally generated. Copper Hollow and the Tinaja District are fictional.
