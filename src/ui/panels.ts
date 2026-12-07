@@ -11,7 +11,7 @@ import type { EncounterDef } from '../game/encounters';
 import { applySurveyMap, eat, drink, planRoute, useMedkit, passTime } from '../game/sim';
 import { count, dateLabel, has, note, packCapacity, packWeight, timeLabel, waterCapacity } from '../game/state';
 import { consistentCandidates, geometricFacts, PLANT_TEXT, ROCK_TEXT } from '../game/mystery';
-import { clear, h, icon, messageBox, money, openModal, toast } from './dom';
+import { clear, h, icon, messageBox, money, openModal, portrait, toast } from './dom';
 import { drawMap, hitTest, MAP_H, MAP_W, SCALE } from './mapview';
 import { diceGame } from './minigames';
 import type { GameApi } from './gameapi';
@@ -167,6 +167,7 @@ export function openNotebook(api: GameApi, startTab: 'journal' | 'clues' | 'cany
           h('div', { class: 'when' }, `${dateLabel(e.day)} · ${timeLabel({ day: e.day, hour: e.hour }).split(', ')[1]} · ${e.kind}`), e.text));
       }
     } else if (tab === 'clues') {
+      body.appendChild(portrait('thorne', null, 'portrait side-portrait'));
       body.appendChild(h('p', null, 'Elias Thorne found a rose-quartz gold vein in 1871 and died before filing a claim. His journal was split into pieces and hidden. Each clue narrows down which of the six unnamed side canyons is his.'));
       if (!s.flags.heardLegend) body.appendChild(h('p', { class: 'muted' }, 'You have not heard the legend yet. Old-timers at the saloon know it.'));
       const found = m.clues.filter((c) => s.clues.includes(c.id));
@@ -233,10 +234,10 @@ export function openDialogue(api: GameApi, npcId: string) {
     for (const sv of npc.services) topics.appendChild(serviceButton(api, sv, () => { render(); }));
     topics.appendChild(h('button', { class: 'service', onclick: () => modal.close() }, 'Goodbye'));
   };
-  const portrait = h('div', { class: 'portrait' }, portraitCanvas(npc));
+  const pic = portrait(npc.id, portraitCanvas(npc));
   const modal = openModal(h('div', null,
     h('h2', null, npc.name, h('span', { class: 'muted small-text' }, ` · ${npc.role}`)),
-    h('div', { class: 'dialogue' }, portrait, h('div', null, speech, topics))), { title: npc.name, onClose: () => api.refresh() });
+    h('div', { class: 'dialogue' }, pic, h('div', null, speech, topics))), { title: npc.name, onClose: () => api.refresh() });
   say([npc.greet({ s, m })]);
   render();
 }
@@ -364,7 +365,7 @@ export function openStable(api: GameApi, onDone?: () => void) {
     else body.appendChild(h('button', { disabled: s.money < 1.5 || mu.condition > 98, onclick: () => { s.money -= 1.5; mu.condition = 100; mu.fed = 100; mu.watered = 100; sound.play('bray', 0.6); toast(`${mu.name} gets a rub-down, oats and a long drink.`, 'good'); api.refresh(); render(); } }, 'Groom, feed and rest the mule ($1.50)'));
     body.appendChild(h('p', { class: 'small-text muted' }, 'Mule feed is sold at Bloom\'s store. Out on the trail, the mule eats a day\'s feed and drinks at every spring and river.'));
   };
-  openModal(h('div', null, h('h2', null, 'Reyes Livery & Feed'), body), { title: 'Stable', onClose: onDone });
+  openModal(h('div', null, h('h2', null, 'Reyes Livery & Feed'), portrait('biscuit', null, 'portrait side-portrait'), body), { title: 'Stable', onClose: onDone });
   render();
 }
 
@@ -393,6 +394,9 @@ export function openNotices(api: GameApi) {
 
 // ---------- Encounters ----------
 
+/** Encounters with a character of their own: encounter id -> portrait id. */
+const ENCOUNTER_PORTRAIT: Record<string, string> = { bandits: 'bandit_leader', traveler: 'stranded_traveller', prospector: 'old_prospector' };
+
 export function runEncounter(api: GameApi, e: EncounterDef): Promise<void> {
   return new Promise((resolve) => {
     const { s } = api;
@@ -417,7 +421,9 @@ export function runEncounter(api: GameApi, e: EncounterDef): Promise<void> {
         choices.appendChild(h('button', { onclick: () => modal.close() }, 'Continue'));
       } }, c.label, c.hint ? h('span', { class: 'hint' }, `(${c.hint})`) : ''));
     }
-    const modal = openModal(h('div', { style: { maxWidth: '640px' } }, art, h('h2', null, e.title), text, choices), { locked: true, title: e.title, onClose: () => resolve() });
+    const who = ENCOUNTER_PORTRAIT[e.id];
+    const body = who ? h('div', { class: 'encounter-body' }, portrait(who, null, 'portrait encounter-portrait'), h('div', null, text, choices)) : h('div', null, text, choices);
+    const modal = openModal(h('div', { style: { maxWidth: '640px' } }, art, h('h2', null, e.title), body), { locked: true, title: e.title, onClose: () => resolve() });
     if (e.art === 'storm') sound.play('thunder', 0.8);
     if (e.art === 'snake') sound.play('rattle', 0.8);
     // Unlock closing once a choice is made (the Continue button closes it).

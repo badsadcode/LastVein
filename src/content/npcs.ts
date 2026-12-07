@@ -56,7 +56,7 @@ export function rumours(c: Ctx): { text: string; reveal?: string }[] {
 
 export const NPCS: Record<string, NpcDef> = {
   hattie: {
-    id: 'hattie', name: 'Hattie Bloom', role: 'General store', model: 'storekeeper.glb', idleClip: 'Idle',
+    id: 'hattie', name: 'Hattie Bloom', role: 'General store', model: 'traveler.glb', idleClip: 'Idle',
     services: ['store'],
     greet: ({ s }) => (s.visits.copper_hollow > 1 ? '"Back again! Let me guess: beans, oil and something you can\'t afford."' : '"Welcome to Bloom\'s. If it isn\'t on the shelf, you don\'t need it in the desert."'),
     topics: [
@@ -88,7 +88,7 @@ export const NPCS: Record<string, NpcDef> = {
     ],
   },
   ned: {
-    id: 'ned', name: 'Old Ned Pryor', role: 'Old-timer', model: 'traveler.glb', idleClip: 'SitIdle',
+    id: 'ned', name: 'Old Ned Pryor', role: 'Old-timer', model: 'storekeeper.glb', idleClip: 'SitIdle',
     services: [],
     greet: ({ s }) => (s.flags.heardLegend ? '"You again. Found Thorne\'s canyon yet? Ha!"' : '"Pull up a chair, young\'un. You look like a prospector. They all look like that at first."'),
     topics: [

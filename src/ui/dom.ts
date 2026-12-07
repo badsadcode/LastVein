@@ -193,3 +193,48 @@ function paintIcon(g: CanvasRenderingContext2D, name: string) {
     default: circle(g, 32, 32, 18, '#999', ink);
   }
 }
+
+// ---------- Portraits ----------
+
+/** Portrait image formats tried in order, from assets/portraits/<id>.<ext>. */
+const PORTRAIT_EXTS = ['webp', 'png', 'jpg'];
+/** Resolved portrait URL per character id (null = no file), so each id is probed once per session. */
+const portraitCache = new Map<string, Promise<string | null>>();
+
+function findPortrait(id: string): Promise<string | null> {
+  let p = portraitCache.get(id);
+  if (!p) {
+    p = (async () => {
+      for (const ext of PORTRAIT_EXTS) {
+        const url = `${import.meta.env.BASE_URL}assets/portraits/${id}.${ext}`;
+        const ok = await new Promise<boolean>((res) => {
+          const img = new Image();
+          img.onload = () => res(true);
+          img.onerror = () => res(false);
+          img.src = url;
+        });
+        if (ok) return url;
+      }
+      return null;
+    })();
+    portraitCache.set(id, p);
+  }
+  return p;
+}
+
+/**
+ * A portrait frame for a character. Shows `fallback` (a painted placeholder) until an image file
+ * for `id` is found in assets/portraits; with no fallback the frame stays hidden unless a file exists.
+ */
+export function portrait(id: string, fallback: HTMLElement | null, cls = 'portrait'): HTMLElement {
+  const box = h('div', { class: cls });
+  if (fallback) box.appendChild(fallback);
+  else box.style.display = 'none';
+  void findPortrait(id).then((url) => {
+    if (!url) return;
+    box.innerHTML = '';
+    box.appendChild(h('img', { src: url, alt: '', draggable: false }));
+    box.style.display = '';
+  });
+  return box;
+}
